@@ -1,0 +1,36 @@
+KSums.part1 : KSums.Part1
+'KSums.part1' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part2 : KSums.Part2
+'KSums.part2' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part3 : KSums.Part3
+'KSums.part3' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part10 : KSums.Part10
+'KSums.part10' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part11 : KSums.Part11
+'KSums.part11' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part12 : KSums.Part12
+'KSums.part12' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part13 : KSums.Part13
+'KSums.part13' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part14 : KSums.Part14
+'KSums.part14' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part15 : KSums.Part15
+'KSums.part15' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part16 : KSums.Part16
+'KSums.part16' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part17 : KSums.Part17
+'KSums.part17' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part18 : KSums.Part18
+'KSums.part18' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.exactMinimum_of_certificate : ∀ {P : ℝ},
+  P ≤ 1 / 3 → KSums.Part4 → KSums.Part6 → KSums.Part7 → KSums.Part8 → KSums.Part9 P → KSums.ExactMinimum P
+'KSums.exactMinimum_of_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.threshold_of_certificate : KSums.Part4 →
+  KSums.Part6 → KSums.Part7 → KSums.Part8 → KSums.Part9 (8 / 25) → KSums.Threshold
+'KSums.threshold_of_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.exactMinimum_of_cover : ∀ {P : ℝ}, P ≤ 1 / 3 → KSums.Cover P → KSums.ExactMinimum P
+'KSums.exactMinimum_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.threshold_of_cover {P : ℝ} (hP : P ≤ 1 / 3) (h3 : (1 - P) ^ 3 < P) (hc : KSums.Cover P) : KSums.Threshold
+'KSums.threshold_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.theoremA_of_cover : ∀ {P : ℝ}, P ≤ 1 / 3 → KSums.Cover P → KSums.TheoremA P
+'KSums.theoremA_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]

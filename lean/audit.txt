@@ -1,0 +1,140 @@
+@KSums.base_le_pr : ∀ {p r Λ z : ℝ} {n : ℕ} {l : List ℝ},
+  0 < p →
+    p ≤ 1 / 2 →
+      1 / 6 ≤ p * (1 - p) →
+        1 ≤ r →
+          0 < n →
+            0 < Λ →
+              2 * ↑n ≤ Λ * r →
+                -(Λ / 2) ≤ z →
+                  (List.map (fun x => x ^ 2) l).sum = 1 → (∀ w ∈ l, |w| ≤ 1 / r) → KSums.base p r Λ n z ≤ KSums.pr p l z
+'KSums.base_le_pr' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.threshold_of_parts : KSums.Part1 →
+  KSums.Part2 →
+    KSums.Part3 →
+      KSums.Part4 →
+        KSums.Part5 →
+          KSums.Part6 →
+            KSums.Part7 →
+              KSums.Part8 →
+                KSums.Part9 (8 / 25) →
+                  KSums.Part10 →
+                    KSums.Part11 →
+                      KSums.Part12 →
+                        KSums.Part13 →
+                          KSums.Part14 → KSums.Part15 → KSums.Part16 → KSums.Part17 → KSums.Part18 → KSums.Threshold
+'KSums.threshold_of_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.exactMinimum_of_parts : ∀ {P : ℝ},
+  P ≤ 1 / 3 →
+    KSums.Part1 →
+      KSums.Part2 →
+        KSums.Part3 →
+          KSums.Part4 →
+            KSums.Part5 →
+              KSums.Part6 →
+                KSums.Part7 →
+                  KSums.Part8 →
+                    KSums.Part9 P →
+                      KSums.Part10 →
+                        KSums.Part11 →
+                          KSums.Part12 →
+                            KSums.Part13 →
+                              KSums.Part14 →
+                                KSums.Part15 → KSums.Part16 → KSums.Part17 → KSums.Part18 → KSums.ExactMinimum P
+'KSums.exactMinimum_of_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.theoremA_of_core : ∀ {P : ℝ}, P ≤ 1 / 3 → KSums.Core P → KSums.Part10 → KSums.TheoremA P
+'KSums.theoremA_of_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KSums.bound_of_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+KSums.part5 : KSums.Part5
+'KSums.part5' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.Runs.tab : ∀ {T : KSums.TabData} {d : KSums.BD} {br : List KSums.BRow} {N : ℕ},
+  KSums.Runs T d br N →
+    ∀ {p : ℝ},
+      ↑T.p₁ ≤ p * ↑KSums.SS →
+        p * ↑KSums.SS ≤ ↑T.p₂ →
+          1 / 4 ≤ p →
+            p ≤ 1 / 2 →
+              ∀ (j n : ℕ),
+                KSums.nth T.W j = 0 ∨ KSums.TabVal p T.g n (1 + (↑(KSums.nth T.h j) / ↑KSums.SS) ^ 2) (KSums.nth T.W j)
+'KSums.Runs.tab' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.Runs.source : ∀ {T : KSums.TabData} {d : KSums.BD} {br : List KSums.BRow} {N : ℕ},
+  KSums.Runs T d br N →
+    ∀ {C : KSums.SC} {p t : ℝ} {m j : ℕ},
+      C = { g := T.g, p₁ := T.p₁, p₂ := T.p₂, h := T.h, W := T.W, T := C.T, L₁ := C.L₁, s₁ := C.s₁ } →
+        ↑T.p₁ ≤ p * ↑KSums.SS →
+          p * ↑KSums.SS ≤ ↑T.p₂ →
+            1 / 4 ≤ p →
+              p ≤ 1 / 2 →
+                t * 65536 < ↑C.T + 1 →
+                  t ≤ p →
+                    C.L₁ = 0 →
+                      C.s₁ = 0 →
+                        C.top m j = true →
+                          C.Cl (KSums.root true m) ∧ C.Cl (KSums.root false m) → ∀ (l : List ℝ), t ≤ KSums.pr p l 0
+'KSums.Runs.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.Runs.boxOk : ∀ {T : KSums.TabData} {d : KSums.BD} {br : List KSums.BRow} {N : ℕ},
+  KSums.Runs T d br N →
+    ∀ {C : KSums.SC} {m j : ℕ},
+      C = { g := T.g, p₁ := T.p₁, p₂ := T.p₂, h := T.h, W := T.W, T := C.T, L₁ := C.L₁, s₁ := C.s₁ } →
+        ∀ {X : KSums.Box} (B β κ : ℝ),
+          1 / 4 ≤ X.p₁ →
+            X.p₂ ≤ 1 / 3 →
+              X.h = 1 / 4 →
+                X.s₁ ≤ 1 / 10 →
+                  ↑T.p₁ ≤ X.p₁ * ↑KSums.SS →
+                    X.p₂ * ↑KSums.SS ≤ ↑T.p₂ →
+                      (∀ (b : ℝ), 1 / 3 ≤ b → b * (1 - X.p₂) ≤ X.p₂ → ∀ (l : List ℝ), 1 / 4 ≤ KSums.pr b l 0) →
+                        X.p₂ < B * (1 - X.p₂) →
+                          B ≤ 1 / 2 →
+                            0 ≤ β →
+                              B ≤ β ^ 2 →
+                                X.L₁ ≤ 1 / 2 →
+                                  B * (1 + B) / 2 * β < 1 / 4 →
+                                    (1 + B * (1 - B) / 2) * (B * X.L₁) +
+                                          B * (1 + B) / 2 * β * (1 - (1 + B) * X.L₁ / 2) <
+                                        1 / 4 →
+                                      (∀ δ > 0, ∃ η > 0, ∀ (p : ℝ), X.p₁ ≤ p → p ≤ X.p₂ → KSums.TripleOK p X.s₁ δ η) →
+                                        0 < κ →
+                                          (∀ (p : ℝ), X.p₁ ≤ p → p ≤ X.p₂ → KSums.tgt p + κ ≤ X.t) →
+                                            X.t * 65536 < ↑C.T + 1 →
+                                              ↑C.L₁ / 65536 ≤ X.L₁ →
+                                                C.s₁ = 0 ∨ ↑C.s₁ / 65536 ≤ X.s₁ →
+                                                  C.top m j = true →
+                                                    C.Cl (KSums.root true m) ∧ C.Cl (KSums.root false m) → X.Ok
+'KSums.Runs.boxOk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.tripleOK_of : ∀ {p₁ p₂ B x β s₁ u₁ m : ℝ},
+  1 / 4 ≤ p₁ →
+    p₁ ≤ 1 / 3 →
+      p₂ ≤ 1 / 3 →
+        p₂ ≤ B * (1 - p₂) →
+          B ≤ 1 / 2 →
+            0 ≤ β →
+              x ≤ β ^ 2 →
+                1 - p₁ < x * p₁ →
+                  0 < s₁ →
+                    (1 - p₁) * s₁ ≤ u₁ * ((1 - p₁) * s₁ + p₁) →
+                      x * u₁ ≤ 1 / 4 →
+                        0 < m →
+                          (m + 1 / 3) * (1 - p₁) ≤ p₁ →
+                            B * (1 + B) / 2 * β < m ^ 2 / (m ^ 2 + s₁ * (B * (1 - B))) →
+                              (1 + B * (1 - B) / 2) * (x * u₁) + B * (1 + B) / 2 * β * (1 - (1 + x) * u₁ / 2) <
+                                  m ^ 2 / (m ^ 2 + s₁ * (B * (1 - B))) →
+                                ∀ δ > 0, ∃ η > 0, ∀ (p : ℝ), p₁ ≤ p → p ≤ p₂ → KSums.TripleOK p s₁ δ η
+'KSums.tripleOK_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.starOK_of : ∀ {p₂ B β L₁ h : ℝ},
+  p₂ ≤ 1 / 3 →
+    p₂ < B * (1 - p₂) →
+      B ≤ 1 / 2 →
+        0 ≤ β →
+          B ≤ β ^ 2 →
+            L₁ ≤ 1 / 2 →
+              B * (1 + B) / 2 * β < h →
+                (1 + B * (1 - B) / 2) * (B * L₁) + B * (1 + B) / 2 * β * (1 - (1 + B) * L₁ / 2) < h →
+                  ∀ δ > 0, ∃ η > 0, ∀ (p : ℝ), 1 / 4 ≤ p → p ≤ p₂ → KSums.StarOK p h L₁ δ η
+'KSums.starOK_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.Prob.run_ok : ∀ {C : KSums.SC} {K : KSums.Prob} {Ks : List KSums.Prob} {z : ℕ} {a : KSums.Tr}
+  {fs : List (KSums.Tr × KSums.Tr)}, KSums.nth C.h 0 = 0 → (∀ K ∈ Ks, C.TieOK K) → K.run C Ks z a fs = true → C.TieOK K
+'KSums.Prob.run_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+@KSums.SC.runT_ok : ∀ {C : KSums.SC} {N : List KSums.Nd} {Ks : List KSums.Prob} {a : KSums.Tr} {n : KSums.Nd},
+  KSums.nth C.h 0 = 0 → (∀ n ∈ N, C.Cl n) → (∀ K ∈ Ks, C.TieOK K) → C.runT N Ks a n = true → C.Cl n
+'KSums.SC.runT_ok' depends on axioms: [propext, Classical.choice, Quot.sound]

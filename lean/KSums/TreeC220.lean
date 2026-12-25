@@ -1,0 +1,136 @@
+import KSums.TreeText
+import KSums.DataC22
+
+/-! # The search of box C22: constants, nodes and tie problems, written by `kernel2/gentree.py` -/
+
+namespace KSums
+
+set_option maxRecDepth 100000
+
+def scC22 : SC := ⟨tabC22.g, tabC22.p₁, tabC22.p₂, tabC22.h, tabC22.W, 20425, 7831, 2844⟩
+
+def qC220 : Prob := ⟨2, bs% "n n n n f 50 v 64446 n v 64367 v 64649 n n v 0 f 53 n v 0 v 64383 n n n v 0 v 20666 n f 27 v 64621 n n v 0 v 0 n v 0 f 20", [false, false, true, true], [[1, 0, 0], [0, 1, 0]]⟩
+def qC221 : Prob := ⟨3, bs% "n n n n f 500 v 64446 n v 64367 v 64649 n n v 0 f 530 n f 503 v 64383 n n n v 0 v 20666 n f 270 v 64621 n n v 0 v 0 n v 0 f 200", [false, false, true, true], [[1, 1, 1, 1], [1, 0, 1, 0], [0, 1, 1, 0]]⟩
+def qC222 : Prob := ⟨3, bs% "n n n n f 500 v 64539 n v 64383 v 64649 n n v 0 f 530 n f 503 v 64439 n n n v 0 f 207 n f 270 v 64439 n n v 0 v 0 n v 0 f 200", [false, false, true, true], [[1, 1, 1, 1], [1, 0, 1, 0], [0, 1, 1, 0]]⟩
+def qC223 : Prob := ⟨2, bs% "n n n n f 50 v 64539 n v 0 f 53 n n v 64330 v 64649 n v 0 v 64348 n n n v 0 v 33581 n v 0 v 0 n n f 27 v 64439 n v 0 f 20", [false, true, false, true], [[1, 1, 1, 1], [1, 1, 0, 0]]⟩
+def qC224 : Prob := ⟨2, bs% "n n n n f 50 v 64446 n v 0 f 53 n n v 64367 v 64649 n v 0 v 64383 n n n v 0 v 20666 n v 0 v 0 n n f 27 v 64621 n v 0 f 20", [false, true, false, true], [[1, 0, 0], [0, 1, 0]]⟩
+def qC225 : Prob := ⟨3, bs% "n n n n f 500 v 64446 n v 0 f 530 n n v 64367 v 64649 n f 503 v 64383 n n n v 0 v 20666 n v 0 v 0 n n f 270 v 64621 n v 0 f 200", [false, true, false, true], [[1, 1, 1, 1], [1, 1, 0, 0], [0, 1, 1, 0]]⟩
+def qC226 : Prob := ⟨3, bs% "n n n n f 500 v 64539 n v 0 f 530 n n v 64383 v 64649 n f 503 v 64439 n n n v 0 f 207 n v 0 v 0 n n f 270 v 64439 n v 0 f 200", [false, true, false, true], [[1, 1, 1, 1], [1, 1, 0, 0], [0, 1, 1, 0]]⟩
+def qC227 : Prob := ⟨3, bs% "n n n n f 500 v 64649 n v 0 f 530 n n v 0 f 503 n v 0 v 0 n n n v 64388 v 64649 n f 207 v 64488 n n f 270 v 64488 n v 0 f 200", [true, false, false, true], [[1, 1, 1, 1], [1, 1, 0, 0], [1, 0, 1, 0]]⟩
+def qC228 : Prob := ⟨3, bs% "n n n n f 500 v 64649 n v 0 f 530 n n v 0 f 503 n v 0 v 0 n n n v 64596 v 64649 n f 207 v 64649 n n f 270 v 64649 n v 0 f 200", [true, false, false, true], [[1, 1, 1, 1], [1, 1, 0, 0], [1, 0, 1, 0]]⟩
+def qC229 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64649 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2210 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64649 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2211 : Prob := ⟨1, bs% "n n f 5 v 64649 n v 0 f 2", [false, true], [[1, 1]]⟩
+def qC2212 : Prob := ⟨1, bs% "n n f 5 v 64488 n v 0 f 2", [false, true], [[1, 1]]⟩
+def qC2213 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64325 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2214 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64323 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2215 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63545 n n v 0 v 64323 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2216 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64319 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2217 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64310 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2218 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64308 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2219 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63545 n n v 0 v 64308 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2220 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64304 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2221 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63373 n n v 0 v 64312 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2222 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63497 n n v 0 v 64305 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2223 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64310 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2224 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64309 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2225 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64312 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2226 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64373 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2227 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63545 n n v 0 v 64377 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2228 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63545 n n v 0 v 64376 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2229 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64373 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2230 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63356 n n v 0 v 64373 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2231 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63531 n n v 0 v 64628 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2232 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63531 n n v 0 v 64612 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2233 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64612 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2234 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63362 n n v 0 v 64543 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2235 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63531 n n v 0 v 64649 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2236 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63497 n n v 0 v 64649 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2237 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63382 n n v 0 v 64649 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2238 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63531 n n v 0 v 64644 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2239 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64646 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2240 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64646 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2241 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63497 n n v 0 v 64628 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2242 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64621 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2243 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63531 n n v 0 v 64518 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2244 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64510 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2245 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63390 n n v 0 v 64475 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2246 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63531 n n v 0 v 64457 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2247 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63531 n n v 0 v 64439 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2248 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63531 n n v 0 v 64441 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2249 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64441 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2250 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63382 n n v 0 v 64405 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2251 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63497 n n v 0 v 64459 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2252 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64450 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2253 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63497 n n v 0 v 64512 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2254 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64537 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2255 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64395 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2256 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64388 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2257 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64359 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2258 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64358 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2259 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63545 n n v 0 v 64358 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2260 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64354 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2261 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63545 n n v 0 v 64353 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2262 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64353 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2263 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64342 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2264 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63552 n n v 0 v 64339 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2265 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63545 n n v 0 v 64340 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2266 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64335 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2267 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63373 n n v 0 v 64344 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2268 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63390 n n v 0 v 64340 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2269 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64338 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2270 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64339 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2271 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64337 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2272 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63373 n n v 0 v 64327 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2273 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63390 n n v 0 v 64324 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2274 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64321 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2275 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64323 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2276 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63373 n n v 0 v 64362 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2277 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63390 n n v 0 v 64358 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2278 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64356 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2279 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64357 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2280 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64357 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2281 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64355 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2282 : Prob := ⟨1, bs% "n n n f 5 v 64453 n v 0 v 63566 n n v 0 v 64230 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2283 : Prob := ⟨1, bs% "n n n f 5 v 64455 n v 0 v 63552 n n v 0 v 64230 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2284 : Prob := ⟨1, bs% "n n n f 5 v 64523 n v 0 v 63566 n n v 0 v 64252 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2285 : Prob := ⟨1, bs% "n n n f 5 v 64508 n v 0 v 63566 n n v 0 v 64248 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2286 : Prob := ⟨1, bs% "n n n f 5 v 64508 n v 0 v 63545 n n v 0 v 64248 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2287 : Prob := ⟨1, bs% "n n n f 5 v 64455 n v 0 v 63373 n n v 0 v 64230 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2288 : Prob := ⟨1, bs% "n n n f 5 v 64398 n v 0 v 63566 n n v 0 v 64214 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2289 : Prob := ⟨1, bs% "n n n f 5 v 64385 n v 0 v 63552 n n v 0 v 64198 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2290 : Prob := ⟨1, bs% "n n n f 5 v 64385 n v 0 v 63545 n n v 0 v 64199 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2291 : Prob := ⟨1, bs% "n n n f 5 v 64385 n v 0 v 63497 n n v 0 v 64200 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2292 : Prob := ⟨1, bs% "n n n f 5 v 64371 n v 0 v 63365 n n v 0 v 64161 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2293 : Prob := ⟨1, bs% "n n n f 5 v 64379 n v 0 v 63382 n n v 0 v 64182 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2294 : Prob := ⟨1, bs% "n n n f 5 v 64383 n v 0 v 63515 n n v 0 v 64196 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2295 : Prob := ⟨1, bs% "n n n f 5 v 64385 n v 0 v 63524 n n v 0 v 64199 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2296 : Prob := ⟨1, bs% "n n n f 5 v 64384 n v 0 v 63524 n n v 0 v 64198 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2297 : Prob := ⟨1, bs% "n n n f 5 v 64398 n v 0 v 63390 n n v 0 v 64214 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2298 : Prob := ⟨1, bs% "n n n f 5 v 64388 n v 0 v 63390 n n v 0 v 64207 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC2299 : Prob := ⟨1, bs% "n n n f 5 v 64388 n v 0 v 63524 n n v 0 v 64206 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22100 : Prob := ⟨1, bs% "n n n f 5 v 64388 n v 0 v 63524 n n v 0 v 64207 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22101 : Prob := ⟨1, bs% "n n n f 5 v 64443 n v 0 v 63515 n n v 0 v 64227 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22102 : Prob := ⟨1, bs% "n n n f 5 v 64436 n v 0 v 63524 n n v 0 v 64225 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22103 : Prob := ⟨1, bs% "n n n f 5 v 64434 n v 0 v 63524 n n v 0 v 64224 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22104 : Prob := ⟨1, bs% "n n n f 5 v 64450 n v 0 v 63524 n n v 0 v 64230 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22105 : Prob := ⟨1, bs% "n n n f 5 v 64455 n v 0 v 63524 n n v 0 v 64230 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22106 : Prob := ⟨1, bs% "n n n f 5 v 64464 n v 0 v 63244 n n v 0 v 64233 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22107 : Prob := ⟨1, bs% "n n n f 5 v 64621 n v 0 v 63382 n n v 0 v 64287 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22108 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63497 n n v 0 v 64300 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22109 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64296 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22110 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63524 n n v 0 v 64299 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22111 : Prob := ⟨1, bs% "n n n f 5 v 64649 n v 0 v 63515 n n v 0 v 64298 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22112 : Prob := ⟨1, bs% "n n n f 5 v 64370 n v 0 v 63524 n n v 0 v 64159 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22113 : Prob := ⟨1, bs% "n n n f 5 v 64370 n v 0 v 63524 n n v 0 v 64160 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22114 : Prob := ⟨1, bs% "n n n f 5 v 64366 n v 0 v 63857 n n v 0 v 63857 n v 0 f 2", [false, false, true], [[1, 1, 1]]⟩
+def qC22115 : Prob := ⟨2, bs% "n n n n f 50 v 0 n v 64649 f 53 n n v 64649 v 0 n v 64649 v 64649 n n n v 0 v 0 n v 20768 v 0 n n f 27 v 0 n v 64649 f 20", [false, true, true, false], [[1, 1, 1, 1], [1, 1, 0, 0]]⟩
+def qC22116 : Prob := ⟨3, bs% "n n n n f 500 v 0 n v 64649 f 530 n n v 64649 f 503 n v 64649 v 64649 n n n v 0 v 0 n f 207 v 0 n n f 270 v 0 n v 64649 f 200", [false, true, true, false], [[1, 1, 1, 1], [1, 1, 0, 0], [1, 0, 1, 0]]⟩
+def qC22117 : Prob := ⟨2, bs% "n n n n f 50 v 0 n v 64649 f 53 n n v 0 v 0 n v 20725 v 0 n n n v 64649 v 0 n v 64649 v 64584 n n f 27 v 0 n v 64649 f 20", [true, false, true, false], [[1, 1, 1, 1], [1, 1, 0, 0]]⟩
+def qC22118 : Prob := ⟨3, bs% "n n n n f 500 v 0 n v 64649 f 530 n n v 0 v 0 n f 503 v 0 n n n v 64649 f 207 n v 64649 v 64649 n n f 270 v 0 n v 64649 f 200", [true, false, true, false], [[1, 1, 1, 1], [1, 1, 0, 0], [0, 1, 1, 0]]⟩
+def qC22119 : Prob := ⟨3, bs% "n n n n f 500 v 0 n v 0 v 0 n n v 64649 f 530 n f 503 v 0 n n n v 64649 f 207 n f 270 v 0 n n v 64649 v 64649 n v 64649 f 200", [true, true, false, false], [[1, 1, 1, 1], [1, 0, 1, 0], [0, 1, 1, 0]]⟩
+def nC220 : Nd := ⟨[⟨true, 824633720832, 1099511627776⟩, ⟨true, 1099511627776, 1099511627776⟩], 0, 9586367004672, 1099511627776⟩
+def nC221 : Nd := ⟨[⟨true, 1099511627776, 1099511627776⟩], 0, 19791209299968, 1099511627776⟩
+def nC223 : Nd := ⟨[⟨false, 1099511627776, 1099511627776⟩], 0, 19791209299968, 1099511627776⟩
+
+end KSums

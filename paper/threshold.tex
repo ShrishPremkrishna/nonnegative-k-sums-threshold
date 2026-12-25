@@ -1,0 +1,754 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,hmargin=1.05in,vmargin=.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb,tikz,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The exact threshold in the Manickam-Miklos-Singhi problem for large k},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\numberwithin{equation}{section}
+
+\renewcommand{\Pr}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\abs}[1]{|#1|}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\W}{\mathcal W}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\pst}{p_*}
+\DeclareMathOperator{\Var}{Var}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+\newcommand{\step}[1]{\subsection*{#1}}
+
+\title[The exact threshold in the Manickam--Mikl\'os--Singhi problem]{The exact threshold in the Manickam--Mikl\'os--Singhi problem for large $k$}
+\author{Shrish Premkrishna}
+\date{December 24, 2026}
+\subjclass[2020]{Primary 05D05; Secondary 05C65, 60C05, 68V20}
+\keywords{Manickam--Mikl\'os--Singhi conjecture, nonnegative sums, weighted Bernoulli sums, computer-assisted proof, Lean}
+\thanks{Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.}
+
+\begin{document}
+\begin{abstract}
+Let $x_1,\dots,x_n$ be real numbers with nonnegative sum. How few of the sums of $k$ of them can be nonnegative? One large number and $n-1$ equal ones give $\binom{n-1}{k-1}$ such sums. If $n$ is only slightly larger than $3k$, then three equal negative numbers and $n-3$ equal positive ones give the smaller number $\binom{n-3}k$. Hartke and Stolee conjectured in 2013 that $\binom{n-1}{k-1}$ is a lower bound from exactly that $n$ on where the two numbers cross.
+We show for all sufficiently large $k$ and all $n$ with $3k<n<4k$ that at least $\binom{n-1}{k-1}$ sums are always nonnegative if and only if $\binom{n-1}{k-1}\le\binom{n-3}k$. The crossing is at $(\frac1{\pst}+o(1))k$, where $\pst=(1-\pst)^3$, and numerically $\frac1\pst=3.1479\dots$. More precisely, for these $k$ and $n$ the minimum is the smaller one of the two numbers, and only the families of these two examples attain it. Fan and Chen proved the bound $\binom{n-1}{k-1}$ for all $k$ and all $n\ge4k$, as Manickam, Mikl\'os and Singhi had conjectured, and Liu proved it recently for all $k$ and all $n>\frac{10}3k$.
+Our proof rests on an inequality for sums of independent biased bits with real coefficients of both signs. It is proved with a finite certificate, which is checked by the kernel of the proof assistant Lean. The theorems have been formally verified in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $1\le k<n$ and let $x_1,\dots,x_n$ be real numbers with $x_1+\dots+x_n\ge0$. We say that a set $S\subseteq[n]$ with $k$ elements \emph{wins} if $x(S):=\sum_{i\in S}x_i\ge0$, and that it \emph{loses} otherwise. Let $\W_k(x)$ be the family of all winning $k$-sets. How small can it be?
+
+There are two natural examples. If $x_1=n-1$ and all other $x_i$ are $-1$, then the winning $k$-sets are those that contain~$1$. We call the family of all $k$-sets that contain a fixed element a \emph{star}. It has $\binom{n-1}{k-1}$ members. The second example is due to Bier and Manickam~\cite{BM}. Three elements have the value $-(n-3)$, and all others have the value~$3$. If $n>3k$, then a $k$-set that meets the triple loses, and only the $\binom{n-3}k$ sets that avoid it win. For $n>3k$ we consider the inequality
+\begin{equation}\label{eq:crossed}
+ k(n-1)(n-2)\le(n-k)(n-k-1)(n-k-2).
+\end{equation}
+It is equivalent to $\binom{n-1}{k-1}\le\binom{n-3}k$, see Section~\ref{sec:main}. If it fails, then the second example is better. The \emph{star bound} for $n$ and $k$ is the statement that $\abs{\W_k(x)}\ge\binom{n-1}{k-1}$ for all $x\in\R^n$ with nonnegative sum.
+
+\begin{theorem}\label{thm:threshold}
+\begin{enumerate}
+\item There is a number $K$ such that for all $k\ge K$ and all $n$ with $3k<n<4k$ the star bound holds if and only if \eqref{eq:crossed} holds.
+\item If \eqref{eq:crossed} holds for some $n>3k$, then it also holds for $n+1$.
+\item The equation $p=(1-p)^3$ has exactly one solution $\pst$ in $(0,1)$. If $N_k$ is the smallest $n>3k$ with~\eqref{eq:crossed}, then $N_k/k\to1/\pst$ as $k\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+So for large $k$ and $3k<n<4k$ the star bound fails for $n<N_k$, and it holds for $n\ge N_k$. Numerically, $\pst=0.317672\dots$ and $1/\pst=3.147899\dots$. We use these digits only for orientation. This is the threshold that Hartke and Stolee~\cite[Conjecture~2]{HS} conjectured. The next theorem gives the minimum itself, on both sides of the threshold.
+
+\begin{theorem}\label{thm:minimum}
+There is a number $K$ such that the following holds for all $k\ge K$ and all $n$ with $3k<n<4k$. The smallest possible size of $\W_k(x)$, for $x\in\R^n$ with nonnegative sum, is
+\[
+ \min\left\{\binom{n-1}{k-1},\binom{n-3}k\right\}.
+\]
+If $\W_k(x)$ has this size, then it is a star or the family of all $k$-sets that avoid some triple. Moreover, each of the two numbers is the size of $\W_k(x)$ for some $x\in\R^n$ with nonnegative sum.
+\end{theorem}
+
+We give no value for $K$ in either theorem. Both follow from a statement about independent random bits. Let $B_1,\dots,B_m$ be independent with $\Pr(B_i=1)=p$ and $\Pr(B_i=0)=1-p$. For $a\in\R^m$ let
+\[
+ X_a=\sum_{i=1}^ma_i(B_i-p).
+\]
+The coefficients may have both signs. For a single positive coefficient, $X_a\ge0$ is the event $B_1=1$ of probability~$p$. For three equal negative coefficients and $p<\frac13$ it is the event $B_1=B_2=B_3=0$ of probability $(1-p)^3$. These examples are well known \cite{Csoka,LiuMMS}.
+
+\begin{theorem}\label{thm:signed}
+For all $p$ with $\frac14\le p<\frac13$, all $m$ and all $a\in\R^m$,
+\begin{equation}\label{eq:signed}
+ \Pr(X_a\ge0)\ge\min\{p,(1-p)^3\} .
+\end{equation}
+Moreover, for every $\delta>0$ there is a $\gamma>0$ with the following property. If $\frac14\le p<\frac13$, $a\in\R^m$ and $\Pr(X_a\ge0)<\min\{p,(1-p)^3\}+\gamma$, then the event $X_a\ge0$ differs with probability at most $\delta$ from one of the events $B_i=1$, or from one of the events $B_i=B_j=B_l=0$ with three different indices.
+\end{theorem}
+
+The number $\gamma$ depends only on $\delta$, not on $p$, $m$ or~$a$. The proof is by a finite computation. It gives a certificate, that is, a list of numbers and case distinctions. The certificate has been checked by the kernel of the proof assistant Lean~\cite{Lean}, and this is a part of the proof. All three theorems have been verified in Lean, see Section~\ref{sec:lean}.
+
+\step{What was known and what we show}
+Fan and Chen~\cite[Theorem~1.1]{FC} proved the star bound in November 2026 for all $k$ and all $n\ge4k$, and showed that only stars attain it. On December~24, 2026, while the present paper was being written, Liu~\cite[Theorem~1.1]{LiuMMS} posted a proof of the star bound for all $k$ and all $n>\frac{10}3k$. The constant $\frac{10}3$ is the best possible if all $k$ are allowed, because of the case $k=3$, $n=10$. Three parts of our theorems are contained in these two works.
+\begin{itemize}
+\item The star bound for $n>\frac{10}3k$, which is a part of Theorems~\ref{thm:threshold} and~\ref{thm:minimum}. In~\cite{LiuMMS} it is proved for every~$k$, and here only for large~$k$.
+\item The inequality~\eqref{eq:signed} for $p\le\frac3{10}$. It is \cite[Corollary~1.2]{LiuMMS}, which says $\Pr(X_a\ge0)\ge p$ for all $0\le p\le\frac3{10}$ and coefficients of any sign.
+\item For $p=\frac14$ all of Theorem~\ref{thm:signed} is contained in \cite[Corollary~5.2]{FC}.
+\end{itemize}
+The theorem in~\cite{LiuMMS} is about the bound, and the families that attain it are not discussed. It is said there that Conjecture~2 of Hartke and Stolee, the threshold for each~$k$, remains open. We have not checked the proofs in~\cite{FC,LiuMMS}, and we do not use them.
+
+In our proof we show the following. Apart from the article of Blinovsky~\cite{Blinovsky} described below, we have not found these results in earlier work. The first three are for sufficiently large~$k$.
+\begin{itemize}
+\item The exact threshold, and with it the star bound for $N_k\le n\le\frac{10}3k$.
+\item The minimum $\binom{n-3}k$ for $3k<n<N_k$.
+\item All cases of equality for $3k<n<(4-\delta)k$, where $\delta$ is the constant of Wen and Lv described below.
+\item The inequality~\eqref{eq:signed} for $\frac3{10}<p<\frac13$ and coefficients of both signs, and the second part of Theorem~\ref{thm:signed} for $\frac14<p<\frac13$.
+\end{itemize}
+For $n$ close to $3k$ the second and the third of these are already in our earlier paper~\cite{P1}, see below. We also know of no earlier formal proof of any of the three theorems. For the star bound with $n\ge4k$ there is one~\cite{Ai}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=9.5cm,y=42cm,declare function={p(\x)=1/\x;q(\x)=(1-1/\x)^3;}]
+ \draw[->] (2.96,.235)--(4.2,.235) node[right] {$n/k$};
+ \draw[->] (2.96,.235)--(2.96,.349);
+ \foreach \t/\l in {3/3,3.1479/{1/\pst},3.3333/\frac{10}3,4/4} \draw (\t,.235)--++(0,-.002) node[below,font=\footnotesize] {$\l$};
+ \foreach \y/\l in {.25/\frac14,.2963/\frac8{27},.3333/\frac13} \draw (2.96,\y)--++(-.006,0) node[left,font=\footnotesize] {$\l$};
+ \draw[densely dotted] plot[domain=3:3.1479,samples=20] (\x,{p(\x)});
+ \draw[densely dotted] plot[domain=3.1479:3.235,samples=20] (\x,{q(\x)});
+ \draw[line width=1.8pt] plot[domain=3:3.1479,samples=20] (\x,{q(\x)});
+ \draw[line width=1.8pt] plot[domain=3.1479:4,samples=40] (\x,{p(\x)});
+ \draw[line width=.8pt] plot[domain=4:4.15,samples=10] (\x,{p(\x)});
+ \fill (3.1479,.31767) circle[radius=1.7pt];
+ \node[font=\footnotesize,anchor=west] at (3.42,.301) {one element: $\frac kn$};
+ \draw[thin] (3.06,.3052)--(3.12,.288) node[below,anchor=north west,xshift=-12pt,font=\footnotesize] {avoid a triple: $(1-\frac kn)^3$};
+\end{tikzpicture}
+\caption{The fractions of winning $k$-sets in the two examples for large~$k$. The thick part is the minimum by Theorem~\ref{thm:minimum}. To the right of $\frac{10}3$ the minimum is $\frac kn$ for every $k$ by the theorem of Liu, and from $4$ on by the theorem of Fan and Chen.}
+\label{fig:curve}
+\end{figure}
+
+\step{The conjecture of Hartke and Stolee}
+Bier and Manickam~\cite{BM} proved in 1987 that the star bound holds if $k$ divides $n$, and also if $n$ is large enough in terms of $k$. The example with a triple is from the same paper, and it shows that the star bound can fail for $n$ slightly above~$3k$. Manickam, Mikl\'os and Singhi~\cite{MM,MS} conjectured the star bound for all $n\ge4k$. We know \cite{BM,MM,MS} only through \cite{FC,MSu,WL}. The conjecture has a long history, for which we refer to~\cite{FC,WL}. Besides the proof of Fan and Chen there are proofs by Iarovikova, Kupavskii and Tian~\cite{IKT} and by Wen and Lv~\cite[Theorem~1.1]{WL}, and a proof by Ai with a formalization in Lean~\cite{Ai}, which we have not built.
+
+Let $f(k)$ be the smallest number such that the star bound holds for all $n\ge f(k)$. Hartke and Stolee~\cite{HS} found $f(k)$ for $4\le k\le7$ by computer. In these cases the example with a triple turned out to be optimal for $3k<n<f(k)$. This led to the following conjecture \cite[Conjecture~2]{HS}, which we quote for $k\ge3$ as in~\cite{LiuMMS}: $f(k)$ is the smallest integer $n$ with $\binom{n-3}k\ge\binom{n-1}{k-1}$, and hence $f(k)/k$ tends to $3.147899\dots$. It is supported by a test of all examples with two different values for $k\le250$. In our notation the conjectured value is $N_k$. The condition $n>3k$ is not written in~\cite{HS}. Liu's theorem gives $f(k)\le\frac{10}3k+1$ for all~$k$.
+
+Theorem~\ref{thm:threshold} concerns the range $3k<n<4k$. The theorem of Fan and Chen covers all $n\ge4k$. Both together give the conjecture of Hartke and Stolee for all sufficiently large~$k$. The range $n\ge4k$ is not part of our theorems or of our formal proof.
+
+Before~\cite{LiuMMS}, Wen and Lv~\cite[Theorem~1.2]{WL} had proved the star bound, with all cases of equality, for $n\ge(4-\delta)k$ and large~$k$, with some constant $\delta>0$. It is remarked there that $\delta=0.1$ is possible with more work, and that the argument does not work for $n<3.5k$. For $(4-\delta)k\le n<4k$ our Theorem~\ref{thm:minimum} is contained in this result.
+
+\step{Other conjectures that contain these cases}
+Ahlswede and Khachatrian~\cite{AK} conjectured in 2003 the largest number of $k$-subsets of $[n]$ without a perfect fractional matching, for all $n$ and~$k$, in the language of cone dependence. We quote the conjecture from~\cite{WL}. By an observation of Ruci\'nski, see~\cite{AHS,WL}, this number is $\binom nk$ minus the smallest size of a family $\W_k(x)$. So the value of the minimum in Theorem~\ref{thm:minimum} is a case of this conjecture. The article~\cite{Blinovsky} of Blinovsky from 2014 states a proof of the conjecture of Ahlswede and Khachatrian up to a finite number of cases, which would include the minimum in Theorem~\ref{thm:minimum}, and with it the threshold, for large~$k$. We have not checked it, and our proof does not use it.
+
+Cs\'oka~\cite[Problem~3.4 and Conjecture~3.7]{Csoka} introduced the limit problem for $n\to\infty$ and $k/n\to p$. It asks for the coefficients for which $\Pr(X_a>0)$ is largest, or, after a change of signs, for which $\Pr(X_a\ge0)$ is smallest. The conjectured answers are up to five equal coefficients. For $p$ up to $0.317\dots$ it is a single one, and from there to $\frac13$ it is three equal ones. So \eqref{eq:signed} is a case of this conjecture of 2015. Conjecture~3.8 there is about the finite problem itself. It says that the optimal $x\in\R^n$ has one, two, three or five equal entries, that all its other entries are equal, and that it is unique up to equivalence. So the minimum in Theorem~\ref{thm:minimum}, together with its cases of equality, is a case of a conjecture of 2015 as well.
+
+For \emph{positive} coefficients, Milojevi\'c and Sudakov~\cite{MSu} conjectured in June 2026 that $\Pr(X_a\ge0)\ge p$ for all $p\le\frac13$, and explained the connection with nonnegative $k$-sums. Fan and Chen~\cite[Corollary~5.2]{FC} proved this for $p\le\frac14$. The result there is for coefficients of both signs, with all cases of equality and with a bound for the distance from the event $B_i=1$. Wen and Lv~\cite[Theorem~1.3]{WL} proved the conjecture up to some constant larger than~$\frac14$. There are further partial results of a few authors from the same weeks. These treat at most ten weights and all $p\le\frac13$ \cite{RACE,Jain}, twelve values of $p$ between $\frac14$ and $\frac13$ and any number of weights~\cite{Jain}, at most fifteen weights and all $p\le\frac13$~\cite{Zian}, and any number of weights in an interval that begins at~$\frac14$~\cite{Correia}. We have not checked these. On December~11, 2026, Liu~\cite[Theorem~1.1]{Liu} gave a proof of the whole conjecture, with all cases of equality. We have not checked it. Corollary~6.2 there gives the star bound for $n\ge3k$ and large~$n$ if $\sum x_i=0$, all negative $x_i$ are equal and the number of the others is bounded. For positive coefficients and $p\le\pst$, \eqref{eq:signed} is contained in that theorem, and for positive coefficients and larger $p$ the bound of~\cite{Liu} is better than ours. Theorem~\ref{thm:signed} concerns coefficients of both signs, and these are needed for $k$-sums.
+
+There are also results in other ranges. For $k\le6$ and all $n\ge k+2$ the minimum follows, on our reading, from a preprint of Jandhyala~\cite{Jandhyala} on accumulation games, which we have not checked. For $k\in\{3,4,5\}$ and all large~$n$, V\'azquez Velasco~\cite{VV} treats a more general problem on accumulation games, with methods of Chi, Sun and Wang~\cite{CSW}. There $k$ is fixed and $n$ is large, and here $k$ is large and $n/k$ is bounded. Ling~\cite{Ling} recently proved the Erd\H{o}s matching conjecture, which is the analogous question for disjoint sets in place of fractional matchings, for all but finitely many parameters.
+
+\step{The first version}
+In our earlier paper~\cite{P1} we found the exact minimum and all cases of equality for large $k$ if $n$ is slightly larger or smaller than $2k$ or~$3k$. In particular, there is an $\eta>0$ such that the minimum is $\binom{n-3}k$ for $3k<n\le(3+\eta)k$. The proof there gives no value of~$\eta$, and the conjecture of Hartke and Stolee was left open. For $3k<n<4k$ the present paper contains the earlier result, and for $n$ close to $2k$ and just below $3k$ it says nothing. The proofs have the last step in common, where one losing set forces many winning sets. The classification of the limits is replaced here by Theorem~\ref{thm:signed}.
+
+\section{Outline of the proof}\label{sec:outline}
+
+\step{From $k$-sets to independent bits}
+We may assume that $\sum x_i=0$. Let $p=k/n$. A random $k$-set is close to the set of successes in $n$ independent trials with probability~$p$. If the $x_i$ are shifted by a suitable number~$b$, then this comparison also works for the events $x(S)\ge0$ and $X_{x-b}\ge0$, uniformly in $x$ (Proposition~\ref{prop:transfer}). So the fraction of winning sets is at least $\min\{p,(1-p)^3\}-o(1)$ by Theorem~\ref{thm:signed}. And if it is at most this number, up to $o(1)$, then the winning sets are nearly a star or nearly all sets that avoid a triple.
+
+\step{From nearly to exactly}
+Suppose that the family is nearly a star with centre~$i$, that it is not larger than a star, and that some $k$-set $S$ that contains $i$ loses. The complement of $S$ has a positive sum. Therefore at least a fifth of the $k$-sets in it win. These do not contain~$i$. So every loss forces many wins outside the star. The number of these wins is not larger than the number of losses, and both are small. However, two small families of sets have few disjoint pairs. This is a contradiction. For a triple the argument is similar.
+
+\step{The inequality for bits}
+This is the main part. Let $\frac14\le p<\frac13$ and $q=1-p$. For $a\in\R^m$ we want to show that $\Pr(X_a\ge0)$ is larger than $\min\{p,q^3\}$ by a fixed amount, unless the event is close to one of the two examples. Near the examples we need an argument, and away from them a computation.
+\begin{itemize}
+\item \emph{Near the examples.} Let $B'$ be another set of bits with the same law as $B$ such that $B_i$ and $B_i'$ are never both~$1$. If $a_1$ is positive and $X_a<0$ although $B_1=1$, then the sum over the other bits is very negative. Then the same sum for the second copy tends to be positive. An inequality for the joint law of two such copies shows that rare failures of this kind are outweighed by additional successes with $B_1=0$. This holds until the failures have a probability that is not small at all, about $0.05$ to $0.39$ depending on~$p$. We call the part of the space where it holds the \emph{star zone}. There is a similar \emph{triple zone}.
+\item \emph{Away from the examples.} We reveal the largest coefficients one after another. For the remaining sum we use a table of lower bounds. It depends on the threshold and on the largest remaining coefficient. When this coefficient is small, the bounds come from Fourier analysis. For larger ones they follow by a recursion. With interval arithmetic this becomes a finite tree of cases.
+\end{itemize}
+Exact ties need special care. If $a=(1,-1)$ is followed by very small coefficients, then the outcomes $00$ and $11$ leave a sum near zero, and no subdivision into finitely many boxes separates success from failure. We treat such places by homogeneous problems that are scale invariant (Section~\ref{sec:ties}).
+
+\section{Two disjoint copies and the two zones}\label{sec:zones}
+
+Throughout, $0<p\le\frac12$ and
+\[
+ q=1-p,\quad b=\frac pq,\quad t(p)=\min\{p,q^3\},\quad C=1+\frac{b(1-b)}2,\quad D=\frac{b(1+b)}2 .
+\]
+Let $\abs a^2=\sum a_i^2$. Sometimes we write $\Pr_p$ to show the bias. We will use Cantelli's inequality in the following form. If a random variable $Z$ has mean at least $d>0$ and variance at most~$v$, then $\Pr(Z\ge0)\ge d^2/(d^2+v)$.
+
+\step{Two copies}
+Let the pairs $(B_i,B_i')$ be independent with the values $(1,0)$, $(0,1)$ and $(0,0)$, with probabilities $p$, $p$ and $1-2p$. We call $B$ and $B'$ \emph{disjoint copies}. Each of them has the law of independent bits with bias~$p$. Let $X_a'$ be the sum $X_a$ for the second copy.
+
+\begin{lemma}\label{lem:spectral}
+Let $A,A'$ be disjoint sets of real numbers, $u=\Pr(X_a\in A)$ and $v=\Pr(X_a\in A')$. Then
+\[
+ \Pr(X_a\in A,\ X'_a\in A')\le Cuv+D\sqrt{u(1-u)\,v(1-v)} .
+\]
+\end{lemma}
+
+\begin{proof}
+For a function $g$ on $\{0,1\}^m$ let $Tg(B)=\E(g(B')\mid B)$. This is a symmetric operator for the law of~$B$. Given $B_i$, the bit $B_i'$ is $1$ with probability $b(1-B_i)$. So $T$ multiplies $B_i-p$ by~$-b$, and it multiplies a product of $j$ different factors $B_i-p$ by $(-b)^j$. These products are an orthogonal basis. Hence the eigenvalues of $T$ on functions of mean zero lie in $[-b,b^2]$. With $\mu=\frac{b(1-b)}2$ we have $[-b+\mu,b^2+\mu]=[-D,D]$. Therefore
+\[
+ \bigl|\E f(B)g(B')+\mu\,\E f(B)g(B)-(1+\mu)\,\E f\,\E g\bigr|\le D\sqrt{\Var f\,\Var g}
+\]
+for all $f,g$. For the indicators of $X_a\in A$ and $X_a\in A'$ the second term is zero.
+\end{proof}
+
+Given $B$, let $Z=\{i:B_i=0\}$. The bits $B'_i$ with $i\in Z$ are independent with bias~$b$, and the others are zero. If $X_a=x$, then $\sum_{i\in Z}a_i=q\sum a_i-x$, and hence
+\begin{equation}\label{eq:second}
+ X_a'=-bx+\sum_{i\in Z}a_i(B_i'-b) .
+\end{equation}
+
+\begin{lemma}\label{lem:tails}
+Let $s<r$, $L=\Pr(X_a<s)>0$ and $U=\Pr(X_a\ge r)$. Suppose that for all $x<s$ and all finite sequences $a'$ of real numbers with $\abs{a'}\le\abs a$ the sum $\sum_ia'_i(B_i-b)$ of independent bits with bias $b$ is at least $r+bx$ with probability at least~$c$. Then
+\[
+ c\le CU+D\sqrt{\frac{(1-L)\,U(1-U)}L}\,.
+\]
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:second} the probability of $X_a<s$ and $X_a'\ge r$ is at least $cL$. By Lemma~\ref{lem:spectral} it is at most $CLU+D\sqrt{L(1-L)U(1-U)}$. Divide by~$L$.
+\end{proof}
+
+\step{The star zone}
+Let $h$ be a number such that $\Pr_b(X_{a}\ge0)\ge h$ for all finite sequences $a$ of real numbers, where $b=p/q$ is the bias. For $\delta,\eta>0$ and $L_1$ we consider the following condition.
+\begin{equation}\label{eq:S}
+\begin{aligned}
+ &\text{If }\delta\le L\le L_1,\ 0\le U\le1\text{ and }qU\le t(p)-p+pL+\eta,\\
+ &\text{then }\ CU+D\sqrt{(1-L)U(1-U)/L}<h .
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{lem:star}
+Let $\frac14\le p\le\frac13$, and suppose that~\eqref{eq:S} holds. Let $a_1>0$. If $\Pr(X_a\ge0\mid B_1=1)\ge1-L_1$ and $\Pr(X_a\ge0)<t(p)+\eta$, then $\Pr(X_a\ge0\mid B_1=1)>1-\delta$.
+\end{lemma}
+
+\begin{proof}
+Let $Y$ be the sum of the terms with $i\ge2$. Let $L=\Pr(Y<-qa_1)$ and $U=\Pr(Y\ge pa_1)$. Then $\Pr(X_a\ge0\mid B_1=1)=1-L$ and $\Pr(X_a\ge0)=p(1-L)+qU$. So $L\le L_1$ and $qU<t(p)-p+pL+\eta$. Suppose that $L\ge\delta$. We apply Lemma~\ref{lem:tails} to $Y$ with $s=-qa_1$ and $r=pa_1$. For $x<s$ we have $r+bx<pa_1-bqa_1=0$. So we can take $c=h$, and the conclusion of Lemma~\ref{lem:tails} contradicts~\eqref{eq:S}.
+\end{proof}
+
+\step{The triple zone}
+Let $\frac14\le p\le\frac13$. Then $b\ge\frac13$. For $\delta,\eta>0$ and $s_1$ we consider the following condition.
+\begin{equation}\label{eq:T}
+\begin{aligned}
+ &\text{If }0<s\le s_1,\ \delta\le u\le\tfrac{qs}{qs+p},\ 0\le V\le1\text{ and }pq^2V\le t(p)-q^3+q^3u+\eta,\\
+ &\text{then }\ CV+D\sqrt{(1-u)V(1-V)/u}<\frac{(b-\frac13)^2}{(b-\frac13)^2+s\,b(1-b)} .
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{lem:triple}
+Let $\frac14\le p\le\frac13$, and suppose that~\eqref{eq:T} holds. Let $a_1,a_2,a_3<0$ and $H=-(a_1+a_2+a_3)$. If $\sum_{i\ge4}a_i^2\le s_1H^2$ and $\Pr(X_a\ge0)<t(p)+\eta$, then $\Pr(X_a\ge0\mid B_1=B_2=B_3=0)>1-\delta$.
+\end{lemma}
+
+\begin{proof}
+Let $a_1$ be the one with the smallest absolute value, so that $a_1\ge-\frac H3$. Let $Y$ be the sum of the terms with $i\ge4$, $sH^2=\sum_{i\ge4}a_i^2$, $u=\Pr(Y<-pH)$ and $V=\Pr(Y\ge(\frac13-p)H)$. If $B_1=B_2=B_3=0$, then $X_a=pH+Y$, and so the conditional probability in the lemma is $1-u$. If $B_1=1$ and $B_2=B_3=0$, then $X_a=a_1+pH+Y\ge Y-(\frac13-p)H$. Hence
+\[
+ q^3(1-u)+pq^2V\le\Pr(X_a\ge0)<t(p)+\eta .
+\]
+Suppose that $u\ge\delta$. By Cantelli's inequality, $1-u\ge\frac{p^2H^2}{p^2H^2+pqsH^2}$, that is, $u\le\frac{qs}{qs+p}$. In particular $s>0$. We apply Lemma~\ref{lem:tails} to $Y$ with $-pH$ in place of $s$ and $r=(\frac13-p)H$. For $x<-pH$ we have $r+bx<(\frac13-p-bp)H=-(b-\frac13)H$, since $bp+p=b$. The sums in Lemma~\ref{lem:tails} have mean zero and variance at most $b(1-b)sH^2$. By Cantelli's inequality we can take for $c$ the right side of the inequality in~\eqref{eq:T}. This contradicts~\eqref{eq:T}.
+\end{proof}
+
+\step{Explicit zones}
+Both conditions follow from a few inequalities between rational numbers, for all $p$ in an interval at once.
+
+\begin{lemma}\label{lem:explicit}
+Let $\varrho\ge0$.
+\begin{enumerate}
+\item Let $p_2\le\frac13$, $\frac{p_2}{1-p_2}<\beta\le\frac12$, $\beta\le\varrho^2$, and $L_1\le\frac12$. Suppose that
+\[
+ \frac{\beta(1+\beta)}2\varrho\,\Bigl(1-\frac{(1+\beta)L}2\Bigr)+\Bigl(1+\frac{\beta(1-\beta)}2\Bigr)\beta L<h\qquad\text{for }L=0\text{ and }L=L_1 .
+\]
+Then for every $\delta>0$ there is an $\eta>0$ such that~\eqref{eq:S} holds for all $p$ with $\frac14\le p\le p_2$.
+\item Let $\frac14\le p_1\le p_2\le\frac13$, $b_1=\frac{p_1}{1-p_1}\ge(1-p_1)^2$, $\frac{p_2}{1-p_2}\le\beta\le\frac12$, $0\le\alpha\le\frac12$, $\alpha\le\varrho^2$ and $0<L_1\le\frac12$. Suppose that $b_1L_1-(b_1-(1-p_1)^2)<\alpha L_1$ and
+\[
+ \frac{\beta(1+\beta)}2\varrho\,\Bigl(1-\frac{(1+\alpha)L}2\Bigr)+\Bigl(1+\frac{\beta(1-\beta)}2\Bigr)\alpha L<h\qquad\text{for }L=0\text{ and }L=L_1 .
+\]
+Then for every $\delta>0$ there is an $\eta>0$ such that~\eqref{eq:S} holds for all $p$ with $p_1\le p\le p_2$.
+\item Let $\frac14\le p_1\le p_2\le\frac13$, $\frac{p_2}{1-p_2}\le\beta\le\frac12$, $\frac{1-p_1}{p_1}<\xi\le\varrho^2$, $s_1>0$, $u_1\ge\frac{(1-p_1)s_1}{(1-p_1)s_1+p_1}$, $\xi u_1\le\frac14$ and $0<\mu\le\frac{p_1}{1-p_1}-\frac13$. Suppose that
+\[
+ \frac{\beta(1+\beta)}2\varrho\,\Bigl(1-\frac{(1+\xi)u}2\Bigr)+\Bigl(1+\frac{\beta(1-\beta)}2\Bigr)\xi u<\frac{\mu^2}{\mu^2+s_1\beta(1-\beta)}\qquad\text{for }u=0\text{ and }u=u_1 .
+\]
+Then for every $\delta>0$ there is an $\eta>0$ such that~\eqref{eq:T} holds for all $p$ with $p_1\le p\le p_2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Since $t(p)\le p$ and $q\ge\frac12$, the assumption on $U$ in~\eqref{eq:S} gives $U\le bL+2\eta$. If $\eta$ is small in terms of $\delta$ and $\beta-\frac{p_2}{1-p_2}$, then $U\le\beta L\le\frac14$. We have $U(1-U)\le\beta L(1-bL)$. If $U\le bL$, this holds because $U(1-U)$ is increasing for $U\le\frac12$, and otherwise it is clear. Together with $(1-L)(1-bL)\le(1-\frac{(1+b)L}2)^2$ this gives
+\[
+ \sqrt{(1-L)U(1-U)/L}\le\varrho\Bigl(1-\frac{(1+b)L}2\Bigr).
+\]
+The functions $b(1+b)(1-\frac{(1+b)L}2)$ and $1+\frac{b(1-b)}2$ are increasing in $b\le\frac12$ for $L\le\frac12$. So the left side in~\eqref{eq:S} is at most the left side of the inequality in the lemma, up to $4\eta$. This is a linear function of $L$, and therefore it is smaller than $h$ by a fixed amount on $[0,L_1]$.
+
+(ii) This is for $p\ge\pst$, where $t(p)=q^3$. Now the assumption on $U$ gives $U\le bL-(b-q^2)+\frac\eta q$. For $L\le1$ the number $bL-(b-q^2)$ is nonincreasing in~$p$. So for $L\le L_1$ it is at most
+\[
+ b_1L-(b_1-(1-p_1)^2)\le L\Bigl(b_1-\frac{b_1-(1-p_1)^2}{L_1}\Bigr),
+\]
+and the last factor is smaller than~$\alpha$. So $U\le\alpha L$ if $\eta$ is small. The rest is as in~(i), with $(1-L)(1-\alpha L)\le(1-\frac{(1+\alpha)L}2)^2$.
+
+(iii) This is similar. The assumption on $V$ in~\eqref{eq:T} and $t(p)\le q^3$ give $V\le\frac qpu+\frac\eta{pq^2}$. So $V\le\xi u$ if $\eta$ is small. Moreover $u\le u_1$. As before, the left side in~\eqref{eq:T} is at most a linear function of~$u$. The right side is at least $\frac{\mu^2}{\mu^2+s_1\beta(1-\beta)}$, because $b\ge\frac{p_1}{1-p_1}$ and $b(1-b)\le\beta(1-\beta)$.
+\end{proof}
+
+\section{The certificate}\label{sec:certificate}
+
+We now describe the computation. For a finite sequence $a$ and $z\in\R$ let
+\[
+ \Pi_p(a,z)=\Pr(z+X_a\ge0) .
+\]
+This is nondecreasing in~$z$, and $\Pi_p(\lambda a,\lambda z)=\Pi_p(a,z)$ for $\lambda>0$.
+
+\begin{proposition}\label{prop:cover}
+There are finitely many intervals $[p_1,p_2]\subseteq[\frac14,\frac13]$ that cover $[\frac14,\frac13)$, and for each of them numbers $\tau$, $h\ge\frac6{25}$, $L_1$ and $s_1\le\frac1{10}$ with the following properties.
+\begin{enumerate}
+\item $\Pi_b(a,0)\ge h$ for all $a$ and for all $b=\frac p{1-p}$ with $p\in[p_1,p_2]$.
+\item For every $\delta>0$ there is an $\eta>0$ such that \eqref{eq:S} and~\eqref{eq:T} hold for all $p\in[p_1,p_2]$.
+\item There is a $\kappa>0$ with $t(p)+\kappa\le\tau$ for all $p\in[p_1,p_2]$.
+\item For all $p\in[p_1,p_2]$ and every $a$ at least one of the following holds.
+ \begin{itemize}
+ \item $\Pi_p(a,0)>\tau$.
+ \item Some $a_i$ is positive, and $\Pr(X_a\ge0\mid B_i=1)\ge1-L_1$.
+ \item Three coefficients $a_i,a_j,a_l$ are negative, and the sum of the squares of the others is at most $s_1(a_i+a_j+a_l)^2$.
+ \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+If there is no triple zone, we put $s_1=-1$. Then the third alternative in~(iv) is impossible and~\eqref{eq:T} is empty. The proposition is proved by a computation. We used $25$ intervals, which are listed in Table~\ref{tab:boxes}. The values of $h$ needed in (i) come from a second computation of the same kind, without zones, for the biases $b$ between $\frac13$ and~$\frac12$. It has $7$ intervals and gives $h=\frac14$ for $b\le0.4706$ and $h=\frac6{25}$ for the others.
+
+In the rest of this section we describe what is computed, and why it proves the proposition.
+
+\step{The table}
+Let $p$ be fixed. We call a function $W(z,r)$ of $z\in\R$ and $r\ge0$ \emph{valid} if $W(z,r)\le\Pi_p(a,z)$ for all $a$ with $\abs a=1$ and $\abs{a_i}\,r\le1$ for all~$i$. For $\varrho\ge1$, $h=\sqrt{\varrho^2-1}$ and $s=\pm1$ let
+\begin{equation}\label{eq:recursion}
+ R_W(z,\varrho,s)=q\,W\Bigl(\frac{z\varrho-ps}h,h\Bigr)+p\,W\Bigl(\frac{z\varrho+qs}h,h\Bigr)
+\end{equation}
+if $\varrho>1$. For $\varrho=1$ the two values of $W$ are replaced by $1$ or $0$, according to whether $z-ps\ge0$ and $z+qs\ge0$ hold or not.
+
+\begin{lemma}\label{lem:onepass}
+Let $W_0$ be valid. Let $W$ be a function such that for all $z$ and all $r\ge0$ either $W(z,r)\le W_0(z,r)$, or $W(z,r)\le R_W(z,\varrho,s)$ for all $\varrho\ge\max\{1,r\}$ and $s=\pm1$. Then $W$ is valid.
+\end{lemma}
+
+\begin{proof}
+We show $W(z,r)\le\Pi_p(a,z)$ by induction on the length of~$a$. In the first case there is nothing to show. In the second case let $s/\varrho$ be a coefficient of the largest absolute value. Then $\varrho\ge\max\{1,r\}$. We condition on its bit. The remaining coefficients have the norm $h/\varrho$. If $h=0$, they vanish. Otherwise multiply everything by $\varrho/h$. Then their norm is $1$, their absolute values are at most $1/h$, and the thresholds are those in~\eqref{eq:recursion}. By induction $\Pi_p(a,z)\ge R_W(z,\varrho,s)$.
+\end{proof}
+
+So the numbers of a table can be found in any way. It is enough to check once that no entry violates the condition of the lemma. The table has rows for $\sqrt{r^2-1}=h_0,h_1,\dots$ with $h_0=0$ and columns for the multiples $z$ of $\frac1{128}$ or $\frac1{256}$ with $\abs z\le4$, and its entries are multiples of $2^{-16}$. 
+An entry is a lower bound for all larger $z$ and~$r$. The last row consists of bounds from the base described below, and no entry of row $j$ may be larger than the one below it in row $j+1$. Then an entry of row $j$ that is not a bound from the base has to be checked by the recursion only for $h_j\le\sqrt{\varrho^2-1}\le h_{j+1}$. Indeed, a sequence with a larger $\varrho$ already belongs to row $j+1$, and for it the entry is correct by a second induction, from the last row to the first.
+
+The same table is used for all $p$ in $[p_1,p_2]$, and one check covers the whole range of~$\varrho$. For this $\varrho=\sqrt{1+h^2}$ is replaced by a linear function of~$h$, which is a lower bound for it if $z\ge0$ and an upper bound if $z<0$. The two thresholds in~\eqref{eq:recursion} are then bounded from below by functions that are monotone in $\frac1h$ and in~$p$, and their values at the worse ends are used. The mean $q\,u+p\,v$ of the two table values is linear in~$p$, and it is checked at $p_1$ and at~$p_2$.
+
+\step{The base of the table}
+For large $r$ all coefficients are small, and $X_a$ is nearly normal. We need explicit bounds that are close to the truth. The usual way is a theorem of Berry--Esseen type. We use instead a trigonometric polynomial below the indicator function of $[0,\infty)$. Such one-sided approximations go back to Beurling and Selberg, see~\cite[Section~1]{Vaaler}. For $n\ge1$ let
+\[
+ T_n(x)=\frac12-\frac1{2n}+\sum_{k=1}^{2n-1}c_kw_k(2\pi kx),\qquad w_k(\theta)=\begin{cases}-\cos\theta&k\text{ even},\\ \sin\theta&k\text{ odd},\end{cases}
+\]
+where
+\[
+ c_k=\frac1n\Bigl(1-\frac k{2n}\Bigr)\ (k\text{ even}),\qquad c_k=\frac1n\Bigl(1-\frac k{2n}\Bigr)\cot\frac{\pi k}{2n}+\frac1{2n^2\sin\frac\pi{2n}}\ (k\text{ odd}).
+\]
+
+\begin{lemma}\label{lem:minorant}
+$T_n(x)\le1$ for all real $x$, and $T_n(x)\le0$ for $-\frac12\le x\le0$.
+\end{lemma}
+
+\begin{proof}
+Let $\varepsilon=\frac\pi{2n}$, and let
+\[
+ \Phi(x)=\frac{\sin^2(2n\pi x)}{4n^2\sin^2(\pi x)}=\frac1{2n}+\sum_{k=1}^{2n-1}\frac1n\Bigl(1-\frac k{2n}\Bigr)\cos(2\pi kx)
+\]
+be the Fej\'er kernel. Then $\sum_{j=0}^{2n-1}\Phi(x-\frac j{2n})=1$ for all~$x$. Summing the cosines over $j$, and using $\sum_{i<n}\sin((2i+1)\theta)=\sin^2(n\theta)/\sin\theta$, one finds
+\[
+ T_n(x)=\sum_{j=1}^{n-1}\Phi\Bigl(x-\frac j{2n}\Bigr)+\frac{\sin^2(2n\pi x)}{4n^2}\cdot\frac2{\sin\varepsilon\,\sin(2\pi x)} .
+\]
+Let $0<y<\frac12$ and $\alpha=\pi y$. For $x=-y$ and for $x=y$ this gives
+\begin{align*}
+ T_n(-y)&=\frac{\sin^2(2n\alpha)}{4n^2}\Bigl(\sum_{j=1}^{n-1}\frac1{\sin^2(\alpha+j\varepsilon)}-\frac2{\sin\varepsilon\sin2\alpha}\Bigr),\\
+ 1-T_n(y)&=\frac{\sin^2(2n\alpha)}{4n^2}\Bigl(\sum_{j=0}^n\frac1{\sin^2(\alpha+j\varepsilon)}-\frac2{\sin\varepsilon\sin2\alpha}\Bigr).
+\end{align*}
+We use $\cot v-\cot w=\frac{\sin(w-v)}{\sin v\sin w}$. First,
+\[
+ \frac1{\sin^2v}\le\frac1{\sin(v-\frac\varepsilon2)\sin(v+\frac\varepsilon2)}=\frac{\cot(v-\frac\varepsilon2)-\cot(v+\frac\varepsilon2)}{\sin\varepsilon} .
+\]
+We sum this over $v=\alpha+j\varepsilon$ with $1\le j\le n-1$. The sum telescopes, and it is at most $\frac{\cot\alpha+\tan\alpha}{\sin\varepsilon}=\frac2{\sin\varepsilon\sin2\alpha}$. So $T_n(-y)\le0$. Second,
+\[
+ \frac{\cot v-\cot(v+\varepsilon)}{\sin\varepsilon}=\frac1{\sin v\sin(v+\varepsilon)}\le\frac12\Bigl(\frac1{\sin^2v}+\frac1{\sin^2(v+\varepsilon)}\Bigr) .
+\]
+The sum of the left sides over $v=\alpha+j\varepsilon$ with $0\le j\le n-1$ is $\frac{\cot\alpha+\tan\alpha}{\sin\varepsilon}$. So $T_n(y)\le1$. The remaining points follow by continuity and periodicity, since $T_n(-y)\le0\le1$.
+\end{proof}
+
+\begin{lemma}\label{lem:base}
+Let $p\le\frac12$ and $v=pq\ge\frac16$. Let $\abs a=1$ and $\abs{a_i}\le\frac1r$ for all $i$, with $r\ge1$. Let $n\ge1$, $\Lambda>0$, $2n\le\Lambda r$, $z\ge-\frac\Lambda2$ and $t_k=\frac{2\pi k}\Lambda$. Then
+\[
+ \Pi_p(a,z)\ge\frac12-\frac1{2n}+\sum_{k=1}^{2n-1}c_kw_k(t_kz)e^{-vt_k^2/2}-\sum_{k=1}^{2n-1}\abs{c_k}\,E(t_k)-e^{-2(\Lambda/2+z)^2},
+\]
+where, with $\kappa(s)=\frac{1-\cos s}{s^2}$ and $d(s)=\frac{v^2s^2}8+\frac{v(1-2p)s}6+\frac{v(p^4+q^4)s^3}{120}$,
+\[
+ E(t)=\min\Bigl\{d\bigl(\tfrac tr\bigr)t^2e^{-v\kappa(t/r)t^2(1-r^{-2})},\ e^{-v\kappa(t/r)t^2}+e^{-vt^2/2}\Bigr\} .
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:minorant}, $T_n(\frac y\Lambda)$ is at most $1$ if $y\ge0$, at most $0$ if $-\frac\Lambda2\le y<0$, and at most $1$ if $y<-\frac\Lambda2$. We take the mean for $y=z+X_a$. By Hoeffding's inequality, $y<-\frac\Lambda2$ has probability at most $e^{-2(\Lambda/2+z)^2}$. So $\Pi_p(a,z)$ is at least $\E\,T_n(\frac{z+X_a}\Lambda)$ minus this number. The mean of $w_k(t_k(z+X_a))$ is, up to sign, the real or imaginary part of $e^{it_kz}\varphi(t_k)$ with $\varphi(t)=\prod_i\varphi_0(ta_i)$ and $\varphi_0(s)=\E e^{is(B-p)}$. It remains to show $\abs{\varphi(t)-e^{-vt^2/2}}\le E(t)$ for $0<t\le2\pi r$.
+
+We have $\abs{\varphi_0(s)}^2=1-2v(1-\cos s)$, and hence $\abs{\varphi_0(s)}\le e^{-v(1-\cos s)}$. Since $\kappa$ is decreasing on $(0,2\pi]$, this is at most $e^{-v\kappa(s_0)s^2}$ for $\abs s\le s_0\le2\pi$. With $s_0=\frac tr$ we get $\abs{\varphi(t)}\le e^{-v\kappa(t/r)t^2}$, which gives the second expression in the minimum. By Taylor's formula $\abs{\varphi_0(s)-e^{-vs^2/2}}\le d(s_0)s^2$ for $\abs s\le s_0$. Here the moments of $B-p$ of order $2$, $3$ and $4$ are $v$, $v(1-2p)$ and $v(1-3v)$, and the mean of $\abs{B-p}^5$ is $v(p^4+q^4)$. The fourth-order term of $\varphi_0$ is $\frac{v(1-3v)s^4}{24}$, and $e^{-vs^2/2}-1+\frac{vs^2}2$ is between $0$ and $\frac{v^2s^4}8$. Since $v\ge\frac16$, the first of these numbers is also at most $\frac{v^2s^4}8$, and so is their difference. We replace the factors of $\varphi(t)$ one at a time by those of $e^{-vt^2/2}$. As $\kappa\le\frac12$ and $a_i^2\le r^{-2}$, this gives the first expression.
+\end{proof}
+
+For equal biases the bound may be used up to the frequency $2\pi r$, where $\kappa$ vanishes. This is why it is good enough. The rows of the base are computed from Lemma~\ref{lem:base} and, for $z>0$, from the bound $\Pi_p(a,z)\ge\frac{z^2}{z^2+pq}$ of Cantelli.
+
+\step{The search}
+Let a valid table $W$ be given for all $p\in[p_1,p_2]$. To prove (iv) in Proposition~\ref{prop:cover} we may scale $a$ so that its largest coefficient, in absolute value, is $1$ or $-1$. For $a=0$ the probability is~$1$. The list of all $a$ is divided into \emph{nodes}. A node is given by
+\begin{itemize}
+\item the signs of the $j$ largest coefficients and an interval for the absolute value of each of them,
+\item an interval $[T_1,T_2]$ for the sum of the squares of the others, and an upper bound for their absolute values.
+\end{itemize}
+In the first two nodes only one coefficient is revealed, it is $1$ or $-1$, and $T_1=0$. If the sum of the squares of the others is larger than $T_2$, then $\Pi_p(a,0)>\tau$ by one entry of the table. A node is divided by halving one of the intervals, or by revealing the next coefficient. In the latter case its absolute value is between $c'$ and the previous bound, and it has one of the two signs, or all remaining coefficients have absolute value at most~$c'$.
+
+For each of the $2^j$ outcomes of the revealed bits the remaining sum has to exceed a number that depends linearly on the revealed coefficients. The table then gives a lower bound for the conditional probability of $X_a\ge0$. The conditions at the end of a branch are the following.
+\begin{enumerate}
+\item The mean of these lower bounds over all outcomes is larger than~$\tau$.
+\item For some positive revealed coefficient the mean over the outcomes in which its bit is $1$ is at least $1-L_1$.
+\item Three negative revealed coefficients have the third property in Proposition~\ref{prop:cover}~(iv) everywhere in the node.
+\item Exactly two coefficients are revealed, $\alpha>0$ and $-\beta<0$, and
+\[
+ pq\,W\bigl(\text{at }q\alpha+p\beta\bigr)+p\,W(0,0)>\tau .
+\]
+\item The node is contained in one of the homogeneous problems described below.
+\item Exactly three coefficients $\alpha_1,\alpha_2,\alpha_3>0$ are revealed, and the mean is larger than $\tau$ if each of the three outcomes with exactly one success is counted with probability $\frac23W(0,0)$ and the outcome without success is counted with~$0$.
+\end{enumerate}
+To keep the single computations small, a large tree is cut into pieces. So a branch can also end with a reference to a node that is treated in another piece. This happens $88$ times.
+
+The rule (iv) is correct for the following reason. Let $a'$ be the sequence of the other coefficients, and let $d=\alpha-\beta$. The outcomes with equal bits contribute $q^2\,\Pi_p(a',-pd)+p^2\,\Pi_p(a',qd)$. This is at least $p$ times $q\,\Pi_p(a',-pd)+p\,\Pi_p(a',qd)$, which is the probability of $X\ge0$ for the sequence with the single coefficient $d$ in place of $\alpha$ and $-\beta$. So it is at least $p\,W(0,0)$. The outcome with $B=1$ for $\alpha$ and $B=0$ for $-\beta$ contributes the first term.
+
+For rule (vi) let $\sigma=\alpha_1+\alpha_2+\alpha_3$ and $\alpha_1\ge\alpha_2\ge\alpha_3$. An outcome with one success leaves $z_i=\alpha_i-p\sigma$. We claim that $\Pi_p(a',z_1)+\Pi_p(a',z_2)\ge2W(0,0)$. This is clear if $z_2\ge0$. Otherwise let $d=-z_2/p$. Since $\alpha_1\ge\sigma-2\alpha_2$ and $\frac qp\ge2$, we have $z_1\ge q\sigma-\frac qp\alpha_2=qd$. So $q\,\Pi_p(a',z_2)+p\,\Pi_p(a',z_1)\ge W(0,0)$, as for rule~(iv). As $z_1\ge z_2$ and $q\ge p$, the claim follows.
+
+For all $p$ in $[p_1,p_2]$ at once this is done as follows. The number that the remaining sum has to exceed is linear in $p$ for each outcome, and the worse one of the two ends is used. The probabilities $p^iq^j$ of the outcomes are not linear in~$p$. But the mean over the outcomes is taken one bit at a time. Each step has the form $q\,u+p\,v$ and is linear in~$p$, and we take the smaller one of its values at $p_1$ and~$p_2$. In the rules (iv) and~(vi) $p$ is replaced by $p_1$ and $q$ by $1-p_2$ in the probabilities of the outcomes, and in $q\alpha+p\beta$. For the other numbers in rule~(vi) the worse end is used.
+
+\step{Ties}\label{sec:ties}
+Suppose that some outcomes leave a number near zero. As an example take $a=(1,-1+\epsilon,\dots)$, where all further coefficients are tiny. For the outcomes $00$ and $11$ only the ratio of $\epsilon$ to the norm of the remaining coefficients matters. In such a case we forget most of the information about the node and prove a stronger statement. A \emph{homogeneous problem} consists of the following data for each outcome $\omega$ of the revealed bits: either a number $v_\omega$, or a linear form $\ell_\omega(y)=\sum_i(g_{\omega,i}-p\sigma_i)y_i$ in a few real variables~$y$, with integers $g_{\omega,i}$ and $\sigma_i$. For a sequence $a'$ let $\Pi_\omega=v_\omega$ in the first case and $\Pi_\omega=\Pi_p(a',\ell_\omega(y))$ in the second. The claim is that for \emph{all} $y$ and \emph{all} finite sequences $a'$ the mean of $\Pi_\omega$ is larger than~$\tau$, or the mean over the outcomes with $B_i=1$ is at least $1-L_1$ for some $i$ in a given set of bits.
+
+A node of the search is settled by such a problem if for every $a$ in the node and every outcome $\omega$ either $v_\omega$ is a lower bound for the conditional probability, or the number left by the outcome is identically equal to $\ell_\omega(y)$, where the $y_i$ are fixed integral linear combinations of the revealed coefficients. The bits in the given set must belong to positive coefficients.
+
+The claim does not change if $y$ and $a'$ are multiplied by the same positive number. So three cases are enough:
+\begin{itemize}
+\item $y=0$, where $\Pi_p(a',0)\ge W(0,0)$;
+\item $\abs{a'}=1$ and $\abs{y_i}\le8$ for all~$i$;
+\item $\abs{a'}\le\frac18$, $\abs{y_i}\le1$ for all $i$, and $y_i=\pm1$ for some~$i$.
+\end{itemize}
+The last two are compact, and they are treated by the same search. When a further coefficient is revealed in a homogeneous problem, the numbers $v_\omega$ are kept, and only the probabilities $\Pi_p(a',\ell_\omega(y))$ are expanded. This is allowed because $v_\omega$ bounds the probability for the outcome $\omega$ as a whole, and only means over the outcomes $\omega$ are used. For the same reason the second alternative of the claim is used only for bits that were revealed at the start. In the compact problems new ties can occur. They are treated by further homogeneous problems. If further coefficients have been revealed inside the outer problem, they belong to the inner problem, which then has more outcomes. The following is tested. Where an outcome of the outer problem has a number, the inner problem has a number that is not larger. Where it has a form, the inner problem continues with the new bits, if there are any. Each of the outcomes that arise has either a number that is at most the bound from the table, or a form that is identically equal to the number left by this outcome, as a function of the old variables and the new coefficients. Moreover, the given set of bits of the inner problem is contained in that of the outer one. Then the claim of the inner problem implies that of the outer one at this place.
+
+Our certificate uses $2034$ homogeneous problems. Each of them has two, three or four revealed coefficients and at most three variables~$y_i$. In $1569$ of them there is one variable, and it is the sum of all revealed coefficients. So most ties come from a few large coefficients whose sum is nearly zero. There are $134$ problems that are used inside $106$ others. Rule~(vi) is used only once, in the last interval.
+
+\step{What was computed}
+All numbers in the certificate are integers. Coefficients and biases are multiples of $2^{-40}$, probabilities are multiples of $2^{-16}$, and all roundings are to the safe side. The certificate for one interval $[p_1,p_2]$ consists of the numbers of the table, the data of its base, and the tree of the search with a reason at the end of each branch. It was found by programs outside of Lean. These programs are not part of the proof. The proof is the check of the certificate, which is carried out by the Lean kernel, together with the proof in Lean that a certificate that passes the check implies the properties in Proposition~\ref{prop:cover}. Table~\ref{tab:boxes} lists the intervals.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llllr@{\hskip 2.2em}llllr@{}}
+\toprule
+$p_1$ & $p_2$ & $L_1$ & $s_1$ & nodes & $p_1$ & $p_2$ & $L_1$ & $s_1$ & nodes\\
+\midrule
+.25 & .256 & .3919 &  & 4295 & .299 & .304 & .1247 &  & 36990\\
+.256 & .264 & .3459 &  & 4339 & .304 & .307 & .1082 &  & 17905\\
+.264 & .271 & .3064 &  & 6614 & .307 & .309 & .0971 &  & 27093\\
+.271 & .277 & .2730 &  & 7869 & .309 & .311 & .0861 &  & 24450\\
+.277 & .281 & .2508 &  & 6595 & .311 & .313 & .0749 &  & 29671\\
+.281 & .286 & .2234 &  & 24978 & .313 & .315 & .0637 &  & 45094\\
+.286 & .29 & .2014 &  & 32629 & .315 & .316 & .0581 & .0385 & 61460\\
+.29 & .294 & .1796 &  & 36855 & .316 & .31775 & .0483 & .0390 & 135825\\
+.294 & .297 & .1631 &  & 21196 & .31775 & .318 & .0517 & .0409 & 39084\\
+.297 & .299 & .1522 &  & 16603 & .318 & .32 & .0566 & .0405 & 75537\\
+\midrule
+.32 & .322 & .0887 & .0421 & 38654 & .326 & .331 & .1662 & .0459 & 24356\\
+.322 & .325 & .1195 & .0434 & 24192 & .331 & $\frac13$ & .2201 & .0511 & 7393\\
+.325 & .326 & .1613 & .0466 & 38410 & & & & & \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The intervals of the certificate. No entry for $s_1$ means that there is no triple zone. The nodes are those of the search, without the searches in the homogeneous problems. Always $h=\frac14$, except for $p_1\ge.32$, where $h=\frac6{25}$. The number $\tau$ exceeds the largest value of $t(p)$ on the interval by less than $3\cdot10^{-8}$. The $7$ intervals for~(i) are divided at $.35$, $.37$, $.39$, $.41$ and $.44$. The sixth ends at $.4706$, and the last is $[.47,\frac12]$. They have at most $92$ nodes each.}
+\label{tab:boxes}
+\end{table}
+
+\step{Proof of Theorem~\ref{thm:signed}}
+First we show the following. For every $\delta>0$ there is a $\gamma>0$ such that for $\frac14\le p<\frac13$ and every $a$ with $\Pr(X_a\ge0)<t(p)+\gamma$ one of these holds:
+\begin{equation}\label{eq:core}
+\begin{aligned}
+ &\text{there is an $i$ with }\Pr(X_a\ge0\mid B_i=1)\ge1-\delta,\text{ or}\\
+ &\text{there are three indices $J$ with $\textstyle\sum_{i\in J}a_i=-H<0$ and $\textstyle\sum_{i\notin J}a_i^2\le\frac{H^2}{10}$ such that}\\
+ &\Pr(X_a\ge0\mid B_i=0\text{ for }i\in J)\ge1-\delta .
+\end{aligned}
+\end{equation}
+There are finitely many intervals in Proposition~\ref{prop:cover}, and so it suffices to find $\gamma$ for one of them. Let $\eta$ and $\kappa$ be the numbers from (ii) and (iii), and let $\gamma=\min\{\eta,\kappa\}$. Then the first alternative in (iv) is impossible. In the second case Lemma~\ref{lem:star} gives the first line of~\eqref{eq:core}. In the third case Lemma~\ref{lem:triple} gives the other one, as $s_1\le\frac1{10}$.
+
+To prove~\eqref{eq:signed}, suppose that $\Pr(X_a\ge0)<t(p)$, and let $\delta<t(p)-\Pr(X_a\ge0)$ be positive. By~\eqref{eq:core} we have $\Pr(X_a\ge0)\ge p(1-\delta)$ or $\Pr(X_a\ge0)\ge q^3(1-\delta)$. Both are at least $t(p)-\delta$, a contradiction.
+
+For the second part of the theorem, take $\gamma\le\frac\delta3$ that satisfies~\eqref{eq:core} for $\frac\delta3$. For events $F$ and $G$, $\Pr(F\triangle G)=2\Pr(G\setminus F)+\Pr(F)-\Pr(G)$. Let $F$ be the event $X_a\ge0$ and $G$ the event $B_i=1$ or the event $B_i=0$ for all $i\in J$. Then $\Pr(G\setminus F)\le\frac\delta3$, and $\Pr(F)-\Pr(G)\le t(p)+\gamma-\Pr(G)\le\frac\delta3$.\qed
+
+\section{Random $k$-sets and independent bits}\label{sec:transfer}
+
+\begin{lemma}\label{lem:ball}
+For every $\varepsilon>0$ there is an $M>0$ with the following property. Let $\frac14\le p\le\frac12$ and $\lambda>0$. If $\sum_i\min\{a_i^2,\lambda^2\}\ge M\lambda^2$, then $\Pr(\abs{z+X_a}\le\lambda)\le\varepsilon$ for all real~$z$.
+\end{lemma}
+
+\begin{proof}
+We show this for $M=(84/\varepsilon)^2$. By scaling we may assume $\lambda=1$. Let $s_i=\min\{a_i^2,1\}$ and $S=\sum s_i$. The function
+\[
+ \int_0^1(1-t)\cos(ty)\,dt=\frac{1-\cos y}{y^2}
+\]
+is nonnegative, and it is at least $\frac14$ for $\abs y\le1$. We saw in the proof of Lemma~\ref{lem:base} that $\abs{\E e^{is(B-p)}}\le e^{-pq(1-\cos s)}$. Hence
+\[
+ \Pr(\abs{z+X_a}\le1)\le4\int_0^1(1-t)\,\E\cos(t(z+X_a))\,dt\le4\int_0^1\exp\Bigl(-pq\sum_i(1-\cos(ta_i))\Bigr)dt .
+\]
+Let $A=pqS$. Since the exponential function is convex, the last integrand is at most
+\[
+ \sum_{s_i>0}\frac{s_i}S\exp\Bigl(-\frac{A(1-\cos(ta_i))}{s_i}\Bigr) .
+\]
+So it is enough to bound the integral of one of these exponentials by $9/\sqrt A$. For $\abs u\le\pi$ we have $1-\cos u\ge\frac{u^2}5$. If $\abs{a_i}\le1$, then the integral is at most $\int_0^\infty e^{-At^2/5}\,dt<\frac2{\sqrt A}$. If $\abs{a_i}\ge1$, then it is the mean of $e^{-A(1-\cos u)}$ over $0\le u\le\abs{a_i}$. The integral over a period is at most $\int_{-\infty}^\infty e^{-Au^2/5}\,du<\frac4{\sqrt A}$. There are at most $\frac{\abs{a_i}}{2\pi}+1$ periods, and the mean is at most $(\frac1{2\pi}+1)\frac4{\sqrt A}<\frac9{\sqrt A}$. Altogether, $\Pr(\abs{z+X_a}\le1)\le\frac{36}{\sqrt{pqS}}\le\frac{84}{\sqrt S}\le\varepsilon$, since $pq\ge\frac3{16}$.
+\end{proof}
+
+The next proposition compares the two problems. For the largest probabilities, as $n\to\infty$ and $\frac kn\to p$, such a comparison is \cite[Theorem~3.6]{Csoka}. We need one that is uniform in $x$ and includes the position of a few given indices.
+
+\begin{proposition}\label{prop:transfer}
+For every $\varepsilon>0$ there is a $K$ such that the following holds for all $k\ge K$, all $n$ with $2k\le n\le4k$ and all $x\in\R^n$ with $\sum x_i=0$. Let $p=\frac kn$, and let $S$ be a uniformly random $k$-subset of~$[n]$. There is a real number $b$ such that for $y_i=x_i-b$ and all sets $E\subseteq D\subseteq[n]$ with $\abs D\le3$
+\[
+ \Bigl|\Pr\bigl(x(S)\ge0,\ S\cap D=E\bigr)-\Pr\bigl(X_y\ge0,\ \{i\in D:B_i=1\}=E\bigr)\Bigr|\le\varepsilon .
+\]
+The same holds with $x(S)<0$ and $X_y<0$.
+\end{proposition}
+
+\begin{proof}
+Let $\varepsilon\le1$. Take $M$ from Lemma~\ref{lem:ball} for $\frac\varepsilon2$, and let $m=\ceil M$. Let $n$ be so large that $n>m$ and $\sqrt n\ge\frac2\varepsilon(m+3)$.
+
+\emph{The shift.} For a set $H$ of $m$ indices let $V(H)=\min_c\sum_{i\notin H}(x_i-c)^2$. Choose $H$ such that $V=V(H)$ is smallest. Let $b$ be the mean of the $x_i$ with $i\notin H$, and $y_i=x_i-b$. Then $\sum_{i\notin H}y_i=0$ and $\sum_{i\notin H}y_i^2=V$. For $T\subseteq[n]$ let $w(T)=\sum_{i\in T}y_i-p\sum_iy_i$. As $\sum x_i=0$, we have $p\sum y_i=-kb$, and so $w(S)=x(S)$ for every $k$-set~$S$. For the set $T=\{i:B_i=1\}$ we have $w(T)=X_y$.
+
+\emph{The coupling.} Put the indices in a random order, and let $k'$ be an independent binomial random variable with parameters $n$ and~$p$. Let $S$ be the set of the first $k$ indices and $T$ that of the first $k'$. Then $S$ is a uniformly random $k$-set, and $T$ has the law of the set of successes. This coupling is due to H\'ajek~\cite{Hajek}, see~\cite[Section~1.2]{WL}. The set $S\triangle T$ is, given its size $\abs{k-k'}$, a uniformly random set. Since $\E\abs{k-k'}\le\sqrt{npq}\le\frac{\sqrt n}2$, every index is in it with probability at most $\frac1{2\sqrt n}$. So it meets $H\cup D$ with probability at most $\frac{m+3}{2\sqrt n}\le\frac\varepsilon4$. If it does not, then $S\cap D=T\cap D$ and $\abs{w(S)-w(T)}=\abs Q$, where $Q$ is the sum of the $y_i$ with $i\in(S\triangle T)\setminus H$. The numbers $y_i$ with $i\notin H$, together with a zero for each $i\in H$, have the sum $0$ and the sum of squares~$V$. The sum over a random set of $c$ of them has the variance $\frac{c(n-c)}{n(n-1)}V\le\frac cnV$. Hence $\E Q^2\le\frac V{2\sqrt n}$.
+
+If $V=0$, then $Q=0$, and we are done. Otherwise let $\lambda^2=\frac{2V}{\varepsilon\sqrt n}$. Then $\abs Q>\lambda$ has probability at most $\frac\varepsilon4$. If $\abs Q\le\lambda$, then $w(S)\ge0$ and $w(T)\ge0$ can differ only if $\abs{w(T)}\le\lambda$. So it remains to show that $\Pr(\abs{X_y}\le\lambda)\le\frac\varepsilon2$. By Lemma~\ref{lem:ball} it suffices that $\sum_i\min\{y_i^2,\lambda^2\}\ge M\lambda^2$. If $\abs{y_i}\le\lambda$ for all $i\notin H$, then this holds because $V\ge M\lambda^2$. Otherwise $\abs{y_i}>\lambda$ for some $i\notin H$. Let $j\in H$, and exchange $i$ and $j$ in~$H$. By the choice of $H$ we get $V\le V-y_i^2+y_j^2$, and so $\abs{y_j}\ge\abs{y_i}>\lambda$. This holds for all $m\ge M$ elements $j$ of~$H$.
+\end{proof}
+
+\section{Disjoint pairs of sets}\label{sec:pairs}
+
+In this section $\Omega$ is a set of $N$ elements. For a function $f$ on the $a$-subsets of $\Omega$ let $\norm f^2=\E f(S)^2$, where $S$ is a uniformly random $a$-set. A \emph{random disjoint pair} of sizes $a$ and $b$ is a pair $(S,T)$ of disjoint subsets of $\Omega$ with $\abs S=a$ and $\abs T=b$, chosen uniformly. In this section and the next one $b$ is a size or a shift and no longer the number $p/q$.
+
+\begin{lemma}\label{lem:singular}
+Let $a,b\ge1$ and $a+b\le N$. Let $f$ be a function on the $a$-sets such that $\E f(S)=0$, and $\sum_{S\ni i}f(S)=0$ for all $i\in\Omega$. Let $g$ be any function on the $b$-sets. For a random disjoint pair $(S,T)$
+\[
+ \abs{\E f(S)g(T)}\le\theta\,\norm f\,\norm g,\qquad\theta^2=\theta_{N,a,b}^2=\frac{a(a-1)\,b(b-1)}{(N-a)(N-a-1)(N-b)(N-b-1)} .
+\]
+If $a=1$ or $b=1$, the left side is zero.
+\end{lemma}
+
+This is known, since all singular values of the disjointness matrix are known, see \cite[Section~3]{WL}. We give a short proof.
+
+\begin{proof}
+If $a=1$, then $f=0$. If $b=1$, then the sum of $f$ over all $a$-sets that do not contain $t$ is zero for every~$t$. Let $a,b\ge2$. For a function $f$ on $a$-sets let $Rf(T)$ be the mean of $f$ over all $a$-sets that are disjoint from the $b$-set~$T$, and let
+\[
+ A_af(S)=\sum_{s\in S,\ t\notin S}\bigl(f(S)-f(S\setminus\{s\}\cup\{t\})\bigr) .
+\]
+Let $J_i$ be the mean of $f(S)g(T)$ over all pairs with $\abs{S\cap T}=i$. So $J_0=\langle Rf,g\rangle$. The following holds.
+\begin{enumerate}
+\item $\langle RA_af,g\rangle=ab(J_0-J_1)=\langle Rf,A_bg\rangle$. Indeed, in the sum of $(A_af)(S)g(T)$ over disjoint pairs the terms with $t\notin T$ cancel, and those with $t\in T$ give all pairs with one common element. So $RA_a=A_bR$.
+\item For $j\ne l$ let $\partial f(S')=f(S'\cup\{j\})-f(S'\cup\{l\})$ for $(a-1)$-subsets $S'$ of $\Omega\setminus\{j,l\}$. The mean of $\partial f(S')\,\partial g(T')$ over all $j\ne l$ and all disjoint pairs $(S',T')$ is $2(J_1-J_0)$.
+\item The mean of $\norm{\partial f}^2$ over all $j\ne l$ is $\frac{2}{a(N-a)}\langle f,A_af\rangle$.
+\end{enumerate}
+Let $\mathcal V_1$ be the space of all $f$ with mean zero, and let $\mathcal V_2$ be the space of all $f$ as in the lemma. The operators $A_a$ and $R^*R$ are symmetric, and they map functions of the form $\alpha_0+\sum_{i\in S}\alpha_i$ to functions of this form. So they preserve $\mathcal V_1$ and~$\mathcal V_2$. By (i) they commute. If $A_af=0$, then $f$ is constant by~(iii). So $A_a$ is positive on~$\mathcal V_1$.
+
+Let $\mathcal V$ be one of the two spaces, and suppose that for all $f\in\mathcal V$, all $g$ and all $j\ne l$ the mean of $\partial f(S')\,\partial g(T')$ over disjoint pairs is at most $\theta'\norm{\partial f}\norm{\partial g}$ in absolute value. We claim that then
+\begin{equation}\label{eq:pairstep}
+ \norm{Rf}\le\theta'\Bigl(\frac{ab}{(N-a)(N-b)}\Bigr)^{1/2}\norm f\qquad(f\in\mathcal V) .
+\end{equation}
+It is enough to consider the largest eigenvalue $\sigma^2>0$ of $R^*R$ on~$\mathcal V$. Its eigenspace contains an eigenvector $f$ of $A_a$, with an eigenvalue $\mu>0$. Let $g=Rf$. Then $A_bg=\mu g$ and $J_0=\norm g^2=\sigma^2\norm f^2$. By (i), (ii), the inequality of Cauchy and Schwarz and (iii),
+\[
+ \mu\sigma^2\norm f^2=ab(J_0-J_1)\le ab\,\theta'\Bigl(\frac{\langle f,A_af\rangle\langle g,A_bg\rangle}{a(N-a)\,b(N-b)}\Bigr)^{1/2}=ab\,\theta'\frac{\mu\sigma\norm f^2}{(a(N-a)\,b(N-b))^{1/2}} .
+\]
+This proves~\eqref{eq:pairstep}. For $\mathcal V=\mathcal V_1$ we take $\theta'=1$. This gives a bound for all $N$, $a$, $b$ and all functions of mean zero. If $f\in\mathcal V_2$, then $\partial f$ has mean zero. So for $\mathcal V=\mathcal V_2$ we can take for $\theta'$ the bound that we have just found, for $N-2$, $a-1$ and $b-1$. The product of the two factors is~$\theta$.
+\end{proof}
+
+\begin{lemma}\label{lem:fourth}
+There is a constant $c_0$ such that the following holds. Let $\frac N5\le a\le\frac{4N}5$, let $\sum_{i\in\Omega}y_i=0$, and let $Y=\sum_{i\in S}y_i$ for a uniformly random $a$-set~$S$. Then $\E Y^4\le c_0\,(\E Y^2)^2$.
+\end{lemma}
+
+\begin{proof}
+We show this for $c_0=15$. Let $\Sigma=\sum y_i^2$. We have
+\begin{equation}\label{eq:slicevar}
+ \E Y^2=\frac{a(N-a)}{N(N-1)}\,\Sigma .
+\end{equation}
+Exchange a random $s\in S$ with a random $t\notin S$, and let $Y'=Y-y_s+y_t$. The pair $(Y,Y')$ is symmetric, and $\E(Y-Y'\mid S)=\frac{N\,Y}{a(N-a)}$. Therefore
+\[
+ \E Y^4=\frac{a(N-a)}N\,\E\,Y^3(Y-Y')=\frac{a(N-a)}{2N}\,\E(Y^3-Y'^3)(Y-Y')\le\frac{3a(N-a)}{2N}\,\E(y_s-y_t)^2Y^2 .
+\]
+Here we used $(Y^3-Y'^3)(Y-Y')\le\frac32(Y-Y')^2(Y^2+Y'^2)$ and the symmetry. Given $S$, the mean of $(y_s-y_t)^2$ is at most $2\Sigma/\min\{a,N-a\}$. So $\E Y^4\le\frac{3\max\{a,N-a\}}N\,\Sigma\,\E Y^2\le\frac{12}5\,\Sigma\,\E Y^2$. By~\eqref{eq:slicevar}, $\Sigma\le\frac{25}4\,\E Y^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:small}
+There is a constant $c_1$ such that the following holds. Let $a,b\ge1$, $a,b\ge\frac N5$ and $a+b\le N$. Let $\mathcal U$ be a family of $a$-sets and $\mathcal V$ a family of $b$-sets, with densities $u$ and $v$ among all sets of these sizes. For a random disjoint pair
+\[
+ \Pr(S\in\mathcal U,\ T\in\mathcal V)\le uv+c_1\,(uv)^{3/4}+\theta_{N,a,b}\sqrt{uv} .
+\]
+\end{lemma}
+
+\begin{proof}
+We show this for $c_1=\sqrt{15}$, with $c_0=15$ in Lemma~\ref{lem:fourth}.
+Let $f$ be the indicator of $\mathcal U$ and $g$ that of~$\mathcal V$. We write $f=u+f_1+f_2$, where $f_1(S)=\sum_{i\in S}y_i$ with $\sum y_i=0$ and $f_2$ is as in Lemma~\ref{lem:singular}. The three parts are orthogonal. If $Y$ is as in Lemma~\ref{lem:fourth}, then by Cauchy--Schwarz, used twice,
+\[
+ \abs{\E f\,Y}\le(\E f)^{3/4}(\E Y^4)^{1/4}\le15^{1/4}u^{3/4}\norm Y .
+\]
+For $Y=f_1$ this gives $\norm{f_1}^2=\E f f_1\le15^{1/4}u^{3/4}\norm{f_1}$, that is, $\norm{f_1}\le15^{1/4}u^{3/4}$. The mean of $f_1$ over the $a$-sets disjoint from $T$ is $-\frac a{N-b}\sum_{i\in T}y_i$. By~\eqref{eq:slicevar} its norm is at most $\norm{f_1}$, since $\frac{ab}{(N-a)(N-b)}\le1$. We use the same inequality for $g$. So $\abs{\E f_1(S)g(T)}\le15^{1/4}v^{3/4}\norm{f_1}\le\sqrt{15}\,(uv)^{3/4}$. By Lemma~\ref{lem:singular}, $\abs{\E f_2(S)g(T)}\le\theta\norm f\norm g=\theta\sqrt{uv}$.
+\end{proof}
+
+\section{From nearly to exactly}\label{sec:exact}
+
+\begin{lemma}\label{lem:fifth}
+There is a $K$ such that the following holds for all $k\ge K$ and all $n<4k$ with $\frac kn<\frac13$. If $x_1,\dots,x_{n-k}$ are real numbers with nonnegative sum, then at least a fifth of their $k$-sums are nonnegative.
+\end{lemma}
+
+\begin{proof}
+Subtracting the mean, we may assume that the sum is zero. We apply Proposition~\ref{prop:transfer} to $n-k$ in place of $n$, with $\varepsilon=\frac1{25}$ and $D=\varnothing$. As $\frac14<\frac kn<\frac13$, we have $2k\le n-k\le4k$. The bias is $\frac k{n-k}$, which is $\frac p{1-p}$ for $p=\frac kn$. By Proposition~\ref{prop:cover}~(i) the fraction is at least $h-\frac1{25}\ge\frac6{25}-\frac1{25}$.
+\end{proof}
+
+\begin{proposition}\label{prop:nearstar}
+There are $\eta>0$ and $K$ such that the following holds for all $k\ge K$ and all $n<4k$ with $\frac kn<\frac13$. Let $x\in\R^n$ have a nonnegative sum, and let $\abs{\W_k(x)}\le\binom{n-1}{k-1}$. If at most $\eta\binom nk$ of the $k$-sets that contain $i$ lose, then all $k$-sets that contain $i$ win.
+\end{proposition}
+
+\begin{proof}
+Note that $n>3k$. Let $\Omega=[n]\setminus\{i\}$. Let $u$ be the fraction of all $(k-1)$-sets $A\subset\Omega$ for which $A\cup\{i\}$ loses, and let $v$ be the fraction of the $k$-subsets of $\Omega$ that win. Then $u\le4\eta$, and
+\[
+ (1-u)\binom{n-1}{k-1}+v\binom{n-1}k=\abs{\W_k(x)}\le\binom{n-1}{k-1}
+\]
+gives $v\le\frac k{n-k}u\le\frac u2$. If $A\cup\{i\}$ loses, then the $n-k$ numbers outside of it have a positive sum, and at least a fifth of their $k$-sums are nonnegative by Lemma~\ref{lem:fifth}. So a random disjoint pair of sizes $k-1$ and $k$ in $\Omega$ satisfies
+\[
+ \tfrac u5\le\Pr(A\cup\{i\}\text{ loses},\ T\text{ wins})\le uv+c_1\,(uv)^{3/4}+\theta\sqrt{uv}
+\]
+by Lemma~\ref{lem:small}. Each of the four factors in $\theta^2=\frac k{n-k}\bigl(\frac{k-1}{n-k-1}\bigr)^2\frac{k-2}{n-k-2}$ is at most~$\frac12$. So $\theta\le\frac14$, and $\theta\sqrt{uv}\le\frac u{4\sqrt2}<0.177u$. If $u>0$, we divide by $u$ and get $0.02\le\frac u2+c_1\sqrt u$. This is false if $\eta$ is small. So $u=0$.
+\end{proof}
+
+\begin{proposition}\label{prop:neartriple}
+There are $\eta>0$ and $K$ such that the following holds for all $k\ge K$ and all $n$ with $3k<n\le\frac{100}{31}k$. Let $x\in\R^n$ with $\sum x_i=0$ and $\abs{\W_k(x)}\le\binom{n-3}k$. Let $b$ be a real number, $y_i=x_i-b$, and let $J$ be a set of three indices with $\sum_{i\in J}y_i=-H<0$ and $\sum_{i\notin J}y_i^2\le\frac{H^2}{10}$. If at most $\eta\binom nk$ of the $k$-sets that avoid $J$ lose, then all $k$-sets that avoid $J$ win.
+\end{proposition}
+
+\begin{proof}
+Let $\Omega=[n]\setminus J$, let $u$ be the fraction of the $k$-subsets of $\Omega$ that lose, and let $j\in J$ be the index with the largest $y_j$, so that $y_j\ge-\frac H3$. Let $v$ be the fraction of the $(k-1)$-sets $T\subset\Omega$ for which $T\cup\{j\}$ wins. Then $u\le8\eta$, and as before the count gives
+\begin{equation}\label{eq:tripcount}
+ v\le\frac{n-k-2}k\,u\le3u .
+\end{equation}
+
+\emph{A bound from below.} Let $S\subset\Omega$ be a $k$-set that loses, and let $T$ be a random $(k-1)$-subset of $\Omega\setminus S$, which has $m=n-k-3$ elements. Let $\beta=\frac{k-1}m$. Then $\frac{31}{69}\le\beta\le\frac12$. We want to show that $T\cup\{j\}$ often wins. This means $\sum_{i\in T}y_i+y_j+kb\ge0$. Since $\sum_{i\in\Omega}y_i=H-nb$ and $\sum_{i\in S}y_i<-kb$, the mean of the left side is at least
+\[
+ \beta(H-nb+kb)-\frac H3+kb=\Bigl(\beta-\frac13\Bigr)H+(1-3\beta)b .
+\]
+By the inequality of Cauchy and Schwarz $\abs{H-nb}\le\sqrt{n/10}\,H$, and so $\abs b\le\frac H{100}$ for large~$n$. As $\abs{1-3\beta}\le\frac12$, the mean is at least $(\beta-\frac13-\frac1{200})H$. By~\eqref{eq:slicevar} the variance is at most $\beta(1-\beta)\frac m{m-1}\cdot\frac{H^2}{10}\le0.1001\,\beta(1-\beta)H^2$. So by Cantelli's inequality $T\cup\{j\}$ wins with probability at least
+\[
+ \phi(\beta)=\frac{(\beta-\frac13-\frac1{200})^2}{(\beta-\frac13-\frac1{200})^2+0.1001\,\beta(1-\beta)} .
+\]
+
+\emph{A bound from above.} We apply Lemma~\ref{lem:small} to the pair $(S,T)$ in $\Omega$, with sizes $k$ and $k-1$. By~\eqref{eq:tripcount}
+\[
+ \theta^2\frac vu\le\frac{k(k-1)(k-1)(k-2)}{m(m-1)(m+1)m}\cdot\frac{m+1}k=\frac{(k-1)^2(k-2)}{m^2(m-1)}\le\beta^3 .
+\]
+If $u>0$, we divide by $u$ and obtain
+\[
+ \phi(\beta)\le v+c_1\,\frac{(uv)^{3/4}}u+\beta^{3/2}\le3u+3^{3/4}c_1\sqrt u+\beta^{3/2} .
+\]
+The functions $\phi$ and $\beta^{3/2}$ are increasing. For $\frac{31}{69}\le\beta\le0.46$ we have $\phi(\beta)\ge0.331$ and $\beta^{3/2}\le0.312$. For $0.46\le\beta\le\frac12$ we have $\phi(\beta)\ge0.373$ and $\beta^{3/2}\le0.354$. So $\phi(\beta)-\beta^{3/2}\ge0.019$. These bounds are rough, and numerically the difference is at least $0.03$. This is a contradiction if $\eta$ is small, and therefore $u=0$.
+\end{proof}
+
+\section{Proof of the main theorems}\label{sec:main}
+
+\step{The two examples and the crossing}
+In the first example of the introduction $x(S)=n-k>0$ if $1\in S$, and $x(S)=-k<0$ otherwise. In the second one let $j$ be the number of elements of $S$ in the triple. Then $x(S)=3k-jn$. For $n>3k$ this is nonnegative only if $j=0$. So each of the two numbers in Theorem~\ref{thm:minimum} occurs.
+
+For $n>3k$ and $p=\frac kn$ we have
+\begin{equation}\label{eq:fractions}
+ \frac{\binom{n-1}{k-1}}{\binom nk}=p,\qquad\frac{\binom{n-3}k}{\binom nk}=\frac{(n-k)(n-k-1)(n-k-2)}{n(n-1)(n-2)}\le(1-p)^3 .
+\end{equation}
+The two equations show that \eqref{eq:crossed} is equivalent to $\binom{n-1}{k-1}\le\binom{n-3}k$. Moreover, \eqref{eq:crossed} implies $p\le(1-p)^3$. The function $(1-p)^3-p$ is strictly decreasing. It is positive at $0$ and negative at $\frac13$. So it has exactly one zero $\pst$ in $(0,1)$, $\pst<\frac13$, and \eqref{eq:crossed} implies $\frac kn\le\pst$.
+
+\emph{Proof of Theorem~\ref{thm:threshold}~\textup{(ii)}.} If we replace $n$ by $n+1$, the left side of the inequality in~\eqref{eq:crossed} grows by $2k(n-1)$ and the right side by $3(n-k)(n-k-1)$. Since $n-k-1\ge2k$ and $3(n-k)\ge n-1$, the right side grows by more.
+
+\emph{Proof of Theorem~\ref{thm:threshold}~\textup{(iii)}.} We have seen that $N_k\ge\frac k\pst$. Let $k\ge3$, $x=\frac k\pst$ and $d=x-k$. Then $kx^2=d^3$, $x\ge3k$, and $kx=(1-\pst)d^2\le\frac34d^2$. Let $n$ be an integer with $x+6\le n\le x+7$. The left side of the inequality in~\eqref{eq:crossed} is at most $k(x+6)^2$, and the right side is at least $(d+4)^3$. Here
+\[
+ (d+4)^3-k(x+6)^2=12d^2+48d+64-12kx-36k\ge3d^2+48d-36k>0 .
+\]
+So $N_k\le\frac k\pst+7$.
+
+\step{Proof of Theorem~\ref{thm:minimum}}
+Let $k$ be large, $3k<n<4k$ and $p=\frac kn$. Then $\frac14<p<\frac13$. First let $\sum x_i=0$. We show that
+\begin{equation}\label{eq:claim}
+\begin{aligned}
+ &\text{if }\abs{\W_k(x)}\le\min\bigl\{\tbinom{n-1}{k-1},\tbinom{n-3}k\bigr\},\text{ then }\W_k(x)\text{ is a star or the family}\\
+ &\text{of all $k$-sets that avoid some triple, and equality holds.}
+\end{aligned}
+\end{equation}
+
+Let $\eta$ be small enough for Propositions~\ref{prop:nearstar} and~\ref{prop:neartriple}, and let $\delta=\min\{\frac\eta2,\frac1{100}\}$. Take $\gamma$ from~\eqref{eq:core} for this~$\delta$, and apply Proposition~\ref{prop:transfer} with $\varepsilon=\min\{\delta,\frac\gamma2\}$. This gives a shift~$b$. Let $y_i=x_i-b$. By~\eqref{eq:fractions} the fraction of winning sets is at most $t(p)$. Hence $\Pr(X_y\ge0)<t(p)+\gamma$, and one of the two cases in~\eqref{eq:core} holds for~$y$.
+
+In the first case $\Pr(X_y<0,\ B_i=1)\le\delta$. By Proposition~\ref{prop:transfer} with $D=E=\{i\}$, at most $2\delta\binom nk\le\eta\binom nk$ of the $k$-sets that contain $i$ lose. By Proposition~\ref{prop:nearstar} all of them win. There are $\binom{n-1}{k-1}\ge\abs{\W_k(x)}$ of them. So $\W_k(x)$ is a star, and equality holds in~\eqref{eq:claim}.
+
+In the second case we have $q^3(1-\delta)\le\Pr(X_y\ge0)\le t(p)+\delta\le p+\delta$. If $p<0.31$, then the left side would be at least $0.69^3\cdot0.99>0.325$ and the right side at most $0.32$. So $p\ge0.31$, that is, $n\le\frac{100}{31}k$. By Proposition~\ref{prop:transfer} with $D=J$ and $E=\varnothing$, at most $\eta\binom nk$ of the $k$-sets that avoid $J$ lose. By Proposition~\ref{prop:neartriple} all of them win. Their number is $\binom{n-3}k\ge\abs{\W_k(x)}$, and we conclude as before.
+
+Now let $\sum x_i\ge0$, and let $x_i'=x_i-\frac1n\sum_jx_j\le x_i$. Then $\W_k(x')\subseteq\W_k(x)$. By~\eqref{eq:claim}, $\W_k(x')$ has at least $\min\{\binom{n-1}{k-1},\binom{n-3}k\}$ members. So the same is true for $\W_k(x)$. If $\W_k(x)$ has exactly this size, then both families are equal, and \eqref{eq:claim} says what they are.\qed
+
+\step{Proof of Theorem~\ref{thm:threshold}~\textup{(i)}}
+Let $k$ be large and $3k<n<4k$. If~\eqref{eq:crossed} does not hold, then $\binom{n-3}k<\binom{n-1}{k-1}$, and the second example shows that the star bound fails. If \eqref{eq:crossed} holds, then the minimum in Theorem~\ref{thm:minimum} is $\binom{n-1}{k-1}$, and this is the star bound.\qed
+
+\section{Formal verification}\label{sec:lean}
+
+Theorems~\ref{thm:threshold}, \ref{thm:minimum} and~\ref{thm:signed} have been checked in Lean~4~\cite{Lean}, version 4.37.0-rc2, with the library mathlib~\cite{mathlib} at commit \texttt{0c200c9b54}. The source is distributed with this paper. The statements and all definitions behind them are in the file \texttt{Statement.lean} in the folder \texttt{KSums}, which contains no proofs. In the comments there Theorem~\ref{thm:signed} is called Theorem~A, and Theorems~\ref{thm:threshold} and~\ref{thm:minimum} are called Theorem~B. The script \texttt{check.sh} builds everything from the sources and compares the statements and the axioms with recorded ones.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Statement & Theorem\\
+\midrule
+Theorem~\ref{thm:threshold} & \texttt{Threshold} & \texttt{threshold}\\
+Theorem~\ref{thm:minimum} & \texttt{ExactMinimum (1/3)} & \texttt{exactMinimum}\\
+Theorem~\ref{thm:signed}, inequality~\eqref{eq:signed} & \texttt{TheoremABound (1/3)} & \texttt{theoremABound}\\
+Theorem~\ref{thm:signed}, second part & \texttt{TheoremA (1/3)} & \texttt{theoremA}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The proofs use the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}), and no result from the literature is assumed. In particular the theorem of Fan and Chen is not used, and nothing is claimed for $n\ge4k$.
+
+\emph{The certificate.} The numbers and trees of Section~\ref{sec:certificate} are part of the Lean source. The checks are functions with Boolean values, and Lean's kernel evaluates them (\texttt{decide +kernel}). The compiler of Lean is not trusted for this, that is, \texttt{native\_decide} is not used. The kernel computes with large natural numbers by its built-in arithmetic, which uses the library GMP. So this library is a part of what is trusted. The trees are written as text in the source files. The small program that turns the text into a term need not be trusted, because the kernel checks the finished term. That a successful check implies the statement is a theorem in Lean, for the table (\texttt{TabData.sound}), for the homogeneous problems (\texttt{Prob.run\_ok}) and for the search (\texttt{SC.runT\_ok}). The data take about $42$~MB, and the whole check from the sources took $33$ minutes on a MacBook Pro with an M4 Pro processor, two files at a time and with other work running.
+
+\emph{The other parts.} The file \texttt{Interface.lean} states the steps as numbered parts. Those that enter the final proof are the following.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+Part 1 & Lemma~\ref{lem:spectral} & Part 12 & Proposition~\ref{prop:transfer}\\
+Part 2 & Lemma~\ref{lem:star} & Parts 13, 14, 15 & Lemmas~\ref{lem:singular}, \ref{lem:fourth}, \ref{lem:small}\\
+Part 3 & Lemma~\ref{lem:triple} & Part 16 & Proposition~\ref{prop:nearstar}\\
+Part 5 & Lemma~\ref{lem:onepass} & Part 17 & Proposition~\ref{prop:neartriple}\\
+Part 11 & Lemma~\ref{lem:ball} & Part 18 & examples and crossing, Section~\ref{sec:main}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Part~10 translates between sequences and sets of indices. Parts 4 and 6 to~9 describe another way to organize the certificate and are not used. The file \texttt{claims.md} next to this paper names the Lean theorem for each statement.
+
+The formal proof differs from the text in some details. It proves Lemma~\ref{lem:spectral} by induction, one bit at a time. In Proposition~\ref{prop:transfer} it pairs each set of successes with one $k$-set that contains it or is contained in it, and moves both by a random permutation. In Lemma~\ref{lem:singular} it works with sums in place of means and avoids the common eigenvector. Some constants are different.
+
+\section*{Note on AI assistance}
+AI systems (OpenAI Codex and Anthropic Claude) found the proofs, wrote the programs, the certificate and the Lean formalization, searched the literature and wrote this paper. No person has checked the arguments. The literature search, from 22 to 24 December 2026, was not exhaustive.
+
+\begin{thebibliography}{99}
+\bibitem{Ai} J. Ai, \emph{The Manickam--Mikl\'os--Singhi theorem in Lean 4}, GitHub repository \emph{lucienwang1009/MMS\_lean}, version of 3 December 2026, \url{https://github.com/lucienwang1009/MMS_lean}.
+\bibitem{AK} R. Ahlswede and L. H. Khachatrian, Cone dependence -- a basic combinatorial concept, \emph{Des. Codes Cryptogr.} 29 (2003), 29--40.
+\bibitem{AHS} N. Alon, H. Huang and B. Sudakov, Nonnegative $k$-sums, fractional covers, and probability of small deviations, \emph{J. Combin. Theory Ser. B} 102 (2012), 784--796.
+\bibitem{BM} T. Bier and N. Manickam, The first distribution invariant of the Johnson-scheme, \emph{Southeast Asian Bull. Math.} 11 (1987), 61--68.
+\bibitem{Blinovsky} V. Blinovsky, Minimum number of edges in a hypergraph guaranteeing a perfect fractional matching and the MMS conjecture, \emph{Probl. Inf. Transm.} 50 (2014), 340--349, \href{https://arxiv.org/abs/1310.0989}{arXiv:1310.0989}.
+\bibitem{CSW} C. Chi, S. Sun and Y. Wang, A proof of the Erd\H{o}s matching conjecture for large matchings via sharp tail probability for sums of i.i.d.\ nonnegative random variables, \href{https://arxiv.org/abs/2610.16203}{arXiv:2610.16203} (2026).
+\bibitem{Correia} T. Correia, \emph{Weighted Bernoulli sums exceed their mean with probability at least the bias at and just above one quarter}, 8 December 2026, \href{https://doi.org/10.5281/zenodo.24989193}{doi:10.5281/zenodo.24989193}.
+\bibitem{Csoka} E. Cs\'oka, Limit theory of discrete mathematics problems, \href{https://arxiv.org/abs/1505.06984}{arXiv:1505.06984} (2015).
+\bibitem{FC} L. Fan and Y. Chen, A proof of the Manickam--Mikl\'os--Singhi conjecture, \href{https://arxiv.org/abs/2611.41040}{arXiv:2611.41040} (2026).
+\bibitem{Hajek} J. H\'ajek, Limiting distributions in simple random sampling from a finite population, \emph{Magyar Tud. Akad. Mat. Kutat\'o Int. K\"ozl.} 5 (1960), 361--374.
+\bibitem{HS} S. G. Hartke and D. Stolee, A linear programming approach to the Manickam--Mikl\'os--Singhi conjecture, \emph{European J. Combin.} 36 (2014), 53--70, \href{https://arxiv.org/abs/1302.3636}{arXiv:1302.3636}.
+\bibitem{IKT} E. Iarovikova, A. Kupavskii and A. Tian, Proof of the MMS conjecture, \href{https://arxiv.org/abs/2612.08455}{arXiv:2612.08455} (2026).
+\bibitem{Jain} BhavJain07, \emph{milojevic-sudakov}, notes of 1 to 3 December 2026 in the GitHub repository \emph{BhavJain07/open-problems-results}, \url{https://github.com/BhavJain07/open-problems-results/tree/main/results/milojevic-sudakov}.
+\bibitem{Jandhyala} V. Jandhyala, \emph{Ruckle's accumulation game conjecture holds when $n-k\le6$}, 18 December 2026, \href{https://doi.org/10.5281/zenodo.25462262}{doi:10.5281/zenodo.25462262}.
+\bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{Ling} Z. Ling, On the Erd\H{o}s matching conjecture and its rainbow version, \href{https://arxiv.org/abs/2612.27190}{arXiv:2612.27190} (2026).
+\bibitem{LiuMMS} S. Liu, The sharp uniform constant in the Manickam--Mikl\'os--Singhi problem, \href{https://arxiv.org/abs/2612.40513}{arXiv:2612.40513} (24 December 2026).
+\bibitem{Liu} S. Liu, A sharp bound for weighted Bernoulli sums at their means, \href{https://arxiv.org/abs/2612.17934}{arXiv:2612.17934} (2026).
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.
+\bibitem{MM} N. Manickam and D. Mikl\'os, On the number of non-negative partial sums of a non-negative sum, in \emph{Combinatorics (Eger, 1987)}, Colloq. Math. Soc. J\'anos Bolyai 52, North-Holland, 1988, 385--392.
+\bibitem{MS} N. Manickam and N. M. Singhi, First distribution invariants and EKR theorems, \emph{J. Combin. Theory Ser. A} 48 (1988), 91--103.
+\bibitem{MSu} A. Milojevi\'c and B. Sudakov, On the probability a weighted Bernoulli sum exceeds its mean, \href{https://arxiv.org/abs/2606.30287}{arXiv:2606.30287} (2026).
+\bibitem{P1} S. Premkrishna, Nonnegative $k$-sums when $n$ is close to $2k$ or $3k$, preprint, December 2026, \url{https://github.com/ShrishPremkrishna/nonnegative-k-sums}.
+\bibitem{RACE} RACErace, \emph{weighted-bernoulli}, note of 27 November 2026 in the GitHub repository \emph{RACErace/research-preprints}, \url{https://github.com/RACErace/research-preprints/tree/main/research/weighted-bernoulli}.
+\bibitem{Vaaler} J. D. Vaaler, Some extremal functions in Fourier analysis, \emph{Bull. Amer. Math. Soc. (N.S.)} 12 (1985), 183--216.
+\bibitem{VV} A. V\'azquez Velasco, \emph{Accumulation games with three, four, or five surviving locations}, note r548 of 15 December 2026 in the GitHub repository \emph{aadrianvv/kiwi-math-slopdrop}, \href{https://github.com/aadrianvv/kiwi-math-slopdrop/blob/ae413abc48/results/analysis-probability-and-optimization/r548-ruckle-accumulation-fixed/PROOF.md}{commit ae413abc48}.
+\bibitem{WL} J. Wen and B. Lv, Counting nonnegative $k$-sums: The Manickam--Mikl\'os--Singhi conjecture and beyond, \href{https://arxiv.org/abs/2612.12625}{arXiv:2612.12625} (2026).
+\bibitem{Zian} zianyan233, \emph{Weighted Bernoulli sums at their mean}, note of 7 December 2026 in the GitHub repository \emph{zianyan233/mo-open-problems-notes}, \url{https://github.com/zianyan233/mo-open-problems-notes/tree/main/bernoulli-2606.30287}.
+\end{thebibliography}
+\end{document}

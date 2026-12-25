@@ -1,0 +1,29 @@
+import KSums.TieSound
+import KSums.TreeText
+import KSums.DataS03
+
+/-! # The search tree of box S03, written by `kernel2/gentree.py` -/
+
+namespace KSums
+
+set_option maxRecDepth 100000
+
+def scS03 : SC := ⟨tabS03.g, tabS03.p₁, tabS03.p₂, tabS03.h, tabS03.W, 16384, 0, 0⟩
+
+noncomputable def tS030 : Tr := tree% "t t t t t t l 1 0 0 1465993134080 0 t l 1 0 0 1196987252736 1466026688512 r 1099511627776 824633720832 l 1 0 0 1465993134080 0 l 3 0 0 1465993134080 0 l 1 0 11 1036613844992 1197020807168 t l 1 0 5 846393769984 1036630622208 l 1 0 13 732996567040 846410547200 t l 1 0 17 598493626368 733013344256 l 1 0 23 518306922496 598510403584 t t l 1 0 26 463588032512 518315311104 l 1 0 29 423196884992 463596421120 l 1 0 31 366498283520 423205273600 t l 1 0 33 299246813184 366506672128 l 1 0 37 259153461248 299255201792 l 1 0 40 183249141760 259157655552"
+theorem cS030 : scS03.runT [] [] tS030 (root true 36) = true := by decide +kernel
+
+noncomputable def tS031 : Tr := tree% "t t t t t t l 1 0 0 1465993134080 0 t l 1 0 0 1196987252736 1466026688512 r 1099511627776 824633720832 l 1 0 0 1465993134080 0 l 1 0 0 1465993134080 0 l 1 0 11 1036613844992 1197020807168 t l 1 0 5 846393769984 1036630622208 l 1 0 13 732996567040 846410547200 l 1 0 17 518306922496 733013344256 t l 1 0 26 423196884992 518315311104 l 1 0 31 366498283520 423205273600 t l 1 0 33 299246813184 366506672128 l 1 0 37 259153461248 299255201792 l 1 0 40 183249141760 259157655552"
+theorem cS031 : scS03.runT [] [] tS031 (root false 36) = true := by decide +kernel
+
+theorem hS03 : nth scS03.h 0 = 0 := by decide +kernel
+
+theorem topS03 : scS03.top 36 46 = true := by decide +kernel
+
+theorem kS030 : scS03.Cl (root true 36) := SC.runT_ok hS03 (by simp) (by simp) cS030
+theorem kS031 : scS03.Cl (root false 36) := SC.runT_ok hS03 (by simp) (by simp) cS031
+
+/-- The two first nodes of box S03. -/
+theorem searchS03 : scS03.Cl (root true 36) ∧ scS03.Cl (root false 36) := ⟨kS030, kS031⟩
+
+end KSums

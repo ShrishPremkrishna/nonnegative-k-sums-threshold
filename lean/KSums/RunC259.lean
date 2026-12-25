@@ -1,0 +1,9 @@
+import KSums.DataC25
+
+/-! # Kernel checks of table C25: rows from 96, 12 of them -/
+
+namespace KSums
+
+theorem rowsC259 : tabC25.rows 96 12 = true := by decide +kernel
+
+end KSums
