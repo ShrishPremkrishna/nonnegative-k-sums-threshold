@@ -25,7 +25,7 @@ This is the threshold that Hartke and Stolee conjectured in 2013 ([arXiv:1302.36
 
 We have not checked the proofs in the papers of others, and ours does not use them.
 
-**The first version.** Our repository [nonnegative-k-sums](https://github.com/ShrishPremkrishna/nonnegative-k-sums) has the exact minimum for n close to 2k and 3k, on both sides, without explicit bounds for "close". It left the threshold near 3.1479k open. The present paper contains the earlier result for n just above 3k, and says nothing about n below 3k.
+**The first version.** Our repository [nonnegative-k-sums](https://github.com/ShrishPremkrishna/nonnegative-k-sums) has the exact minimum for n close to 2k and 3k, on both sides, without explicit bounds for "close". It left the threshold near 3.1479k open. The present paper contains the earlier result for n just above 3k, and says nothing about n below 3k. A later paper, [ahlswede-khachatrian-large-k](https://github.com/ShrishPremkrishna/ahlswede-khachatrian-large-k), uses the present one and treats all n > k for large k.
 
 **What is open.** How large k has to be: the proof gives no value. For each single k ≥ 8 with n between 3k and 10k/3 we know of no proof of the threshold.
 
