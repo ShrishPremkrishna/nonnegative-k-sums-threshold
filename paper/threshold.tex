@@ -29,7 +29,7 @@
 
 \title[The exact threshold in the Manickam--Mikl\'os--Singhi problem]{The exact threshold in the Manickam--Mikl\'os--Singhi problem for large $k$}
 \author{Shrish Premkrishna}
-\date{December 24, 2026}
+\date{December 24, 2026. Reference \cite{PT} added December 25, 2026}
 \subjclass[2020]{Primary 05D05; Secondary 05C65, 60C05, 68V20}
 \keywords{Manickam--Mikl\'os--Singhi conjecture, nonnegative sums, weighted Bernoulli sums, computer-assisted proof, Lean}
 \thanks{Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.}
@@ -98,7 +98,7 @@ The theorem in~\cite{LiuMMS} is about the bound, and the families that attain it
 In our proof we show the following. Apart from the article of Blinovsky~\cite{Blinovsky} described below, we have not found these results in earlier work. The first three are for sufficiently large~$k$.
 \begin{itemize}
 \item The exact threshold, and with it the star bound for $N_k\le n\le\frac{10}3k$.
-\item The minimum $\binom{n-3}k$ for $3k<n<N_k$.
+\item The minimum $\binom{n-3}k$ for $3k+2\le n<N_k$. For $n=3k+1$ it is known for every $k\ge3$ by a preprint of Panorias and Theodori~\cite{PT}, see below.
 \item All cases of equality for $3k<n<(4-\delta)k$, where $\delta$ is the constant of Wen and Lv described below.
 \item The inequality~\eqref{eq:signed} for $\frac3{10}<p<\frac13$ and coefficients of both signs, and the second part of Theorem~\ref{thm:signed} for $\frac14<p<\frac13$.
 \end{itemize}
@@ -140,7 +140,7 @@ Cs\'oka~\cite[Problem~3.4 and Conjecture~3.7]{Csoka} introduced the limit proble
 
 For \emph{positive} coefficients, Milojevi\'c and Sudakov~\cite{MSu} conjectured in June 2026 that $\Pr(X_a\ge0)\ge p$ for all $p\le\frac13$, and explained the connection with nonnegative $k$-sums. Fan and Chen~\cite[Corollary~5.2]{FC} proved this for $p\le\frac14$. The result there is for coefficients of both signs, with all cases of equality and with a bound for the distance from the event $B_i=1$. Wen and Lv~\cite[Theorem~1.3]{WL} proved the conjecture up to some constant larger than~$\frac14$. There are further partial results of a few authors from the same weeks. These treat at most ten weights and all $p\le\frac13$ \cite{RACE,Jain}, twelve values of $p$ between $\frac14$ and $\frac13$ and any number of weights~\cite{Jain}, at most fifteen weights and all $p\le\frac13$~\cite{Zian}, and any number of weights in an interval that begins at~$\frac14$~\cite{Correia}. We have not checked these. On December~11, 2026, Liu~\cite[Theorem~1.1]{Liu} gave a proof of the whole conjecture, with all cases of equality. We have not checked it. Corollary~6.2 there gives the star bound for $n\ge3k$ and large~$n$ if $\sum x_i=0$, all negative $x_i$ are equal and the number of the others is bounded. For positive coefficients and $p\le\pst$, \eqref{eq:signed} is contained in that theorem, and for positive coefficients and larger $p$ the bound of~\cite{Liu} is better than ours. Theorem~\ref{thm:signed} concerns coefficients of both signs, and these are needed for $k$-sums.
 
-There are also results in other ranges. For $k\le6$ and all $n\ge k+2$ the minimum follows, on our reading, from a preprint of Jandhyala~\cite{Jandhyala} on accumulation games, which we have not checked. For $k\in\{3,4,5\}$ and all large~$n$, V\'azquez Velasco~\cite{VV} treats a more general problem on accumulation games, with methods of Chi, Sun and Wang~\cite{CSW}. There $k$ is fixed and $n$ is large, and here $k$ is large and $n/k$ is bounded. Ling~\cite{Ling} recently proved the Erd\H{o}s matching conjecture, which is the analogous question for disjoint sets in place of fractional matchings, for all but finitely many parameters.
+There are also results for other or for all~$k$. For $n=3k+1$ and every $k\ge3$, Panorias and Theodori~\cite[Theorem~1]{PT} posted on December~15, 2026 a proof that the minimum is $\binom{3k-2}k$, with Lean files. We have neither checked the proof nor built the files. For large~$k$ this value is a case of Theorem~\ref{thm:minimum}. For $k\le6$ and all $n\ge k+2$ the minimum follows, on our reading, from a preprint of Jandhyala~\cite{Jandhyala} on accumulation games, which we have not checked. For $k\in\{3,4,5\}$ and all large~$n$, V\'azquez Velasco~\cite{VV} treats a more general problem on accumulation games, with methods of Chi, Sun and Wang~\cite{CSW}. There $k$ is fixed and $n$ is large, and here $k$ is large and $n/k$ is bounded. Ling~\cite{Ling} recently proved the Erd\H{o}s matching conjecture, which is the analogous question for disjoint sets in place of fractional matchings, for all but finitely many parameters.
 
 \step{The first version}
 In our earlier paper~\cite{P1} we found the exact minimum and all cases of equality for large $k$ if $n$ is slightly larger or smaller than $2k$ or~$3k$. In particular, there is an $\eta>0$ such that the minimum is $\binom{n-3}k$ for $3k<n\le(3+\eta)k$. The proof there gives no value of~$\eta$, and the conjecture of Hartke and Stolee was left open. For $3k<n<4k$ the present paper contains the earlier result, and for $n$ close to $2k$ and just below $3k$ it says nothing. The proofs have the last step in common, where one losing set forces many winning sets. The classification of the limits is replaced here by Theorem~\ref{thm:signed}.
@@ -744,6 +744,7 @@ AI systems (OpenAI Codex and Anthropic Claude) found the proofs, wrote the progr
 \bibitem{MM} N. Manickam and D. Mikl\'os, On the number of non-negative partial sums of a non-negative sum, in \emph{Combinatorics (Eger, 1987)}, Colloq. Math. Soc. J\'anos Bolyai 52, North-Holland, 1988, 385--392.
 \bibitem{MS} N. Manickam and N. M. Singhi, First distribution invariants and EKR theorems, \emph{J. Combin. Theory Ser. A} 48 (1988), 91--103.
 \bibitem{MSu} A. Milojevi\'c and B. Sudakov, On the probability a weighted Bernoulli sum exceeds its mean, \href{https://arxiv.org/abs/2606.30287}{arXiv:2606.30287} (2026).
+\bibitem{PT} Ch. Panorias and K. Theodori, \emph{Nonnegative $k$-sums in $3k+1$ real numbers} (in Greek), 15 December 2026, \href{https://doi.org/10.5281/zenodo.25251668}{doi:10.5281/zenodo.25251668}.
 \bibitem{P1} S. Premkrishna, Nonnegative $k$-sums when $n$ is close to $2k$ or $3k$, preprint, December 2026, \url{https://github.com/ShrishPremkrishna/nonnegative-k-sums}.
 \bibitem{RACE} RACErace, \emph{weighted-bernoulli}, note of 27 November 2026 in the GitHub repository \emph{RACErace/research-preprints}, \url{https://github.com/RACErace/research-preprints/tree/main/research/weighted-bernoulli}.
 \bibitem{Vaaler} J. D. Vaaler, Some extremal functions in Fourier analysis, \emph{Bull. Amer. Math. Soc. (N.S.)} 12 (1985), 183--216.
